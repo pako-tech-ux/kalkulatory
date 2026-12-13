@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Kalkulatory przenośników</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1b1f27;--mut:#5f6877;--line:#dde1e8;--acc:#0b63d6;--ok:#12794a;--warn:#b45309;--bad:#b42318;--warnbg:#fff4e0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13161b;--card:#1c2027;--text:#e8ebf0;--mut:#98a2b3;--line:#2d333d;--acc:#5aa2ff;--ok:#4cc38a;--warn:#f5a623;--bad:#ff7b72;--warnbg:#2b2417;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13161b;--card:#1c2027;--text:#e8ebf0;--mut:#98a2b3;--line:#2d333d;--acc:#5aa2ff;--ok:#4cc38a;--warn:#f5a623;--bad:#ff7b72;--warnbg:#2b2417;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:820px){.grid{grid-template-columns:1fr 1fr;align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 10px}
+.f{display:grid;grid-template-columns:1fr 124px;gap:8px;align-items:center;margin:8px 0}
+.f label{font-size:14px;line-height:1.25}.f small{display:block;color:var(--mut);font-size:12px}
+input,select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+input:focus,select:focus{outline:2px solid var(--acc)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.k span{display:block;font-size:12px;color:var(--mut)}.k b{font-size:17px}
+.k.big{grid-column:1/-1;border-color:var(--acc)}.k.big b{font-size:24px;color:var(--acc)}
+.w{margin:8px 0 0;padding:9px 11px;border-radius:8px;font-size:13px;background:var(--warnbg);color:var(--warn);border:1px solid var(--warn)}
+.w.bad{color:var(--bad);border-color:var(--bad)}.w.ok{color:var(--ok);background:transparent;border-color:var(--ok)}
+svg{width:100%;height:auto;display:block}
+.rl{cursor:pointer}
+.cap{font-size:12px;color:var(--mut);text-align:center;margin-top:4px}
+.bar{display:grid;grid-template-columns:120px 1fr 62px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--acc)}
+.bar em{font-style:normal;text-align:right;color:var(--mut)}
+button{padding:9px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;font:inherit;cursor:pointer;margin-top:10px}
+button.chip{padding:5px 9px;margin:6px 4px 0 0;font-size:12px;background:var(--bg);color:var(--text);border:1px solid var(--line)}
+button.chip.on{border-color:var(--acc);color:var(--acc)}
+#pn{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+
+
+:root{--bg:#f5f6f8;--card:#fff;--text:#1b1f27;--mut:#5f6877;--line:#dde1e8;--acc:#0b63d6;--ok:#12794a;--warn:#b45309;--bad:#b42318;--warnbg:#fff4e0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13161b;--card:#1c2027;--text:#e8ebf0;--mut:#98a2b3;--line:#2d333d;--acc:#5aa2ff;--ok:#4cc38a;--warn:#f5a623;--bad:#ff7b72;--warnbg:#2b2417;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13161b;--card:#1c2027;--text:#e8ebf0;--mut:#98a2b3;--line:#2d333d;--acc:#5aa2ff;--ok:#4cc38a;--warn:#f5a623;--bad:#ff7b72;--warnbg:#2b2417;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:820px){.grid{grid-template-columns:1fr 1fr;align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px}
+.f{display:grid;grid-template-columns:1fr 124px;gap:8px;align-items:center;margin:8px 0}
+.f label{font-size:14px;line-height:1.25}.f small{display:block;color:var(--mut);font-size:12px}
+input,select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+input:focus,select:focus{outline:2px solid var(--acc)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.k span{display:block;font-size:12px;color:var(--mut)}.k b{font-size:17px}
+.k.big{grid-column:1/-1;border-color:var(--acc)}.k.big b{font-size:24px;color:var(--acc)}
+.w{margin:8px 0 0;padding:9px 11px;border-radius:8px;font-size:13px;background:var(--warnbg);color:var(--warn);border:1px solid var(--warn)}
+.w.bad{color:var(--bad);border-color:var(--bad)}.w.ok{color:var(--ok);background:transparent;border-color:var(--ok)}
+svg{width:100%;height:auto;display:block}
+.bar{display:grid;grid-template-columns:130px 1fr 62px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--acc)}
+.bar em{font-style:normal;text-align:right;color:var(--mut)}
+button{padding:9px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;font:inherit;cursor:pointer;margin-top:10px}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.rl{cursor:pointer}
+button.chip{padding:5px 9px;margin:6px 4px 0 0;font-size:12px;background:var(--bg);color:var(--text);border:1px solid var(--line)}
+button.chip.on{border-color:var(--acc);color:var(--acc)}
+#pn{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+
+.top{margin-bottom:10px}.brand{font-size:13px;color:var(--mut);margin:2px 0 6px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tabs a{padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--text);text-decoration:none;font-size:14px;background:var(--card)}
+.tabs a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.banner{font-size:12px;color:var(--warn);border:1px solid var(--warn);background:var(--warnbg);border-radius:8px;padding:6px 10px}
+.surv{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.btn{display:inline-block;padding:9px 14px;border-radius:8px;border:1px solid var(--acc);color:var(--acc);text-decoration:none;margin:10px 0 0 6px;font-size:15px}
+.rng{margin-top:8px;padding:9px 11px;border-radius:8px;border:1px dashed var(--acc);font-size:13px}.rng:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand">Kalkulatory przenośników</div>
+<nav class="tabs"><a id="tab-lekki" href="#lekki">Przenośnik taśmowy lekki</a><a id="tab-rolkowy" href="#rolkowy">Przenośnik rolkowy</a><a id="tab-zalozenia" href="#zalozenia">Założenia i dokładność</a></nav>
+<div class="banner">Dobór wstępny. Wyniki wymagają weryfikacji według norm i danych producentów.</div></header>
+<section id="sec-lekki"><div id="k1_root">
+<h1>Kalkulator lekkiego przenośnika taśmowego</h1>
+<p class="sub">Przenośnik z blatem, rolki tylko zwrotne i napędowe. Kliknij rolkę na schemacie, aby edytować jej parametry.</p>
+<div class="grid">
+<div>
+<div class="card"><h2>Przenośnik i ładunek</h2>
+<div class="f"><label>Długość osiowa L<small>m, oś rolki ogonowej do osi rolki czołowej</small></label><input id="k1_L" type="number" step="0.1" value="2.5"></div>
+<div class="f"><label>Szerokość taśmy B<small>mm</small></label><input id="k1_B" type="number" value="350"></div>
+<div class="f"><label>Wzniesienie H<small>m, 0 = poziomy</small></label><input id="k1_H" type="number" step="0.1" value="0"></div>
+<div class="f"><label>Prędkość taśmy v<small>m/s</small></label><input id="k1_v" type="number" step="0.05" value="0.5"></div>
+<div class="f"><label>Masa towaru na przenośniku<small>kg, sumarycznie</small></label><input id="k1_mt" type="number" step="5" value="80"></div>
+<div class="f"><label>Akumulacja towaru<small>towar zatrzymany na jadącej taśmie</small></label><select id="k1_ac"><option value="0">nie</option><option value="1">tak</option></select></div>
+<div class="f"><label>Długość strefy akumulacji<small>m</small></label><input id="k1_la" type="number" step="0.1" value="1"></div>
+<div class="f"><label>Tarcie towar-taśma μp</label><input id="k1_mp" type="number" step="0.05" value="0.3"></div>
+</div>
+<div class="card"><h2>Taśma i blat</h2>
+<div class="f"><label>Masa taśmy<small>kg/m²</small></label><input id="k1_q" type="number" step="0.1" value="2"></div>
+<div class="f"><label>Grubość taśmy t<small>mm, wpływa na gięcie i geometrię</small></label><input id="k1_t" type="number" step="0.1" value="2"></div>
+<div class="f"><label>Sztywność taśmy k1%<small>N/mm szer. przy 1% wydłużenia</small></label><input id="k1_k1" type="number" step="1" value="10"></div>
+<div class="f"><label>Wstępne wydłużenie taśmy<small>%, minimalny naciąg montażowy</small></label><input id="k1_ep" type="number" step="0.05" value="0.3"></div>
+<div class="f"><label>Maks. wydłużenie robocze<small>%, dla naciągu T₁</small></label><input id="k1_em" type="number" step="0.1" value="1"></div>
+<div class="f"><label>Blat pod taśmą nośną<small>materiał i tarcie μT</small></label><select id="k1_mT"><option value="0.2">PE-UHMW, μ 0,20</option><option value="0.25">laminat HPL, μ 0,25</option><option value="0.3" selected>stal, μ 0,30</option><option value="0.4">aluminium / guma, μ 0,40</option></select></div>
+<div class="f"><label>Taśma powrotna<small>wisi lub na rolkach / po blacie</small></label><select id="k1_rt"><option value="f">swobodna</option><option value="s">po blacie</option></select></div>
+<div class="f"><label>Naddatek na łączenie taśmy<small>mm, do długości wykroju</small></label><input id="k1_sp" type="number" step="5" value="0"></div>
+</div>
+<div class="card"><h2>Napęd</h2>
+<div class="f"><label>Zabudowa napędu</label><select id="k1_dt"><option value="end">czołowy</option><option value="mot">elektrorolka (bęben z silnikiem)</option><option value="mid">środkowy</option><option value="om" selected>omega</option></select></div>
+<div class="f"><label>Rodzaj silnika</label><select id="k1_mty"><option value="asw">asynchroniczny + ślimakowa</option><option value="asc" selected>asynchroniczny + walcowa/stożkowa</option><option value="srv">serwonapęd + planetarna</option><option value="bld">BLDC + przekładnia</option><option value="er">elektrorolka</option></select></div>
+<div class="f"><label>Napinacz taśmy<small>który element się przesuwa</small></label><select id="k1_tn"><option value="tail">rolka ogonowa</option><option value="g">rolka dociskowa 1 (bazowa) w układzie napędu</option></select></div>
+<div class="f"><label>Sprawność przekładni η</label><input id="k1_eta" type="number" step="0.01"></div>
+<div class="f"><label>Obroty silnika<small>obr/min</small></label><input id="k1_nm" type="number" step="100"></div>
+<div class="f"><label>Tarcie rolka napędowa-taśma μ<small>zmienia się z powłoką w oknie rolki</small></label><input id="k1_mu" type="number" step="0.05" value="0.35"></div>
+<div class="f"><label>Kąt opasania φ<small>° (środkowy i omega: z geometrii)</small></label><input id="k1_phi" type="number" step="5" value="180"></div>
+<div class="f"><label>Zapas mocy<small>rozruch, tarcie statyczne</small></label><input id="k1_ks" type="number" step="0.05" value="1.3"></div>
+<div class="f"><label>Opory dodatkowe F_S<small>N, prowadnice, zgarniacze</small></label><input id="k1_fs" type="number" step="5" value="0"></div>
+</div>
+<div class="card"><h2>Kalibracja modelu</h2>
+<div class="f"><label>Sztywność gięciowa taśmy c_b<small>gięcie = c_b · t/D · naciąg</small></label><input id="k1_cb" type="number" step="0.1" value="1"></div>
+<div class="f"><label>Tarcie łożysk z uszczelnieniem<small>efektywne</small></label><input id="k1_ml" type="number" step="0.005" value="0.02"></div>
+</div>
+</div>
+<div>
+<div class="card" id="k1_sc"><h2>Schemat</h2><div id="k1_svgw"></div><div class="cap" id="k1_cap"></div><div id="k1_chips"></div><div id="k1_pn"></div></div>
+<div class="card"><h2>Wyniki</h2><div class="res" id="k1_res"></div><div id="k1_rng" class="rng"></div><div id="k1_warn"></div>
+<button id="k1_cp" type="button">Kopiuj wyniki</button><div class="note" id="k1_cpmsg"></div><div class="surv"><b>Pomóż ulepszyć kalkulator</b><p class="note">Skopiuj dane tego obliczenia i wklej je w ankiecie (około 2 minuty). Dane nie są wysyłane automatycznie.</p><button id="k1_sv" type="button">Skopiuj dane do ankiety</button><a class="btn" href="https://forms.gle/LQxnayhgNJT4Xt1t9" target="_blank" rel="noopener">Oceń wynik w ankiecie</a><div class="note" id="k1_svmsg"></div><textarea id="k1_svta" readonly rows="6" style="display:none;width:100%;margin-top:8px;font:12px monospace;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea></div></div>
+<div class="card"><h2>Z czego składa się siła napędowa</h2><div id="k1_bars"></div></div>
+<p class="note">Prototyp orientacyjny. Ścieżka taśmy jest liczona z geometrii (styczne i kąty opasania rolek). Gięcie taśmy i łożyska skalibruj na przenośnikach, których moc znasz z praktyki.</p>
+</div>
+</div>
+</div></section><section id="sec-rolkowy"><div id="k2_root">
+<h1>Kalkulator przenośnika rolkowego</h1>
+<p class="sub">Towar jednostkowy z akumulacją. Napęd pasem ciernym od dołu albo paskami okrągłymi lub poli-V między rolkami.</p>
+<div class="grid">
+<div>
+<div class="card"><h2>Przenośnik</h2>
+<div class="f"><label>Długość L<small>m, całkowita długość z rolkami</small></label><input id="k2_L" type="number" step="0.1" value="3"></div>
+<div class="f"><label>Rozstaw rolek p<small>mm, podziałka osi</small></label><input id="k2_p" type="number" step="5" value="75"></div>
+<div class="f"><label>Prędkość v<small>m/s</small></label><input id="k2_v" type="number" step="0.05" value="0.5"></div>
+<div class="f"><label>Wzniesienie H<small>m, towar jedzie w górę</small></label><input id="k2_H" type="number" step="0.1" value="0"></div>
+</div>
+<div class="card"><h2>Rolka</h2>
+<div class="f"><label>Długość rurki Lr<small>mm, między łożyskami</small></label><input id="k2_Lr" type="number" step="10" value="500"></div>
+<div class="f"><label>Grubość ścianki<small>mm</small></label><input id="k2_tw" type="number" step="0.1" value="1.5"></div>
+<div class="f"><label>Materiał rurki</label><select id="k2_mat"><option value="210000">stal</option><option value="70000">aluminium</option><option value="3000">PVC</option></select></div>
+<div class="f"><label>Masa rolki<small>kg</small></label><input id="k2_mr" type="number" step="0.1" value="1.1"></div>
+<div class="f"><label>Moment oporu pustej rolki<small>Nm, łożyska i uszczelnienia</small></label><input id="k2_T0r" type="number" step="0.005" value="0.02"></div>
+<div class="f"><label>Nośność rolki z katalogu<small>N</small></label><input id="k2_Qn" type="number" step="50" value="600"></div>
+</div>
+<div class="card"><h2>Towar</h2>
+<div class="f"><label>Masa sztuki<small>kg</small></label><input id="k2_m1" type="number" step="1" value="25"></div>
+<div class="f"><label>Długość sztuki<small>mm, w kierunku jazdy</small></label><input id="k2_l" type="number" step="10" value="600"></div>
+<div class="f"><label>Liczba sztuk na przenośniku</label><input id="k2_np" type="number" step="1" value="4"></div>
+<div class="f"><label>Akumulacja</label><select id="k2_ac"><option value="1">tak</option><option value="0">nie</option></select></div>
+<div class="f"><label>Sztuk w akumulacji</label><input id="k2_na" type="number" step="1" value="3"></div>
+<div class="f"><label>Tarcie towar-rolka μt<small>poślizg dna po rolkach</small></label><input id="k2_mt" type="number" step="0.01" value="0.15"></div>
+<div class="f"><label>Opór toczenia towaru<small>współczynnik, w ruchu</small></label><input id="k2_cr" type="number" step="0.005" value="0.02"></div>
+<div class="f"><label>Współczynnik dynamiczny nacisku</label><input id="k2_kd" type="number" step="0.05" value="1.25"></div>
+<div class="f"><label>Czas rozruchu<small>s</small></label><input id="k2_ts" type="number" step="0.1" value="0.5"></div>
+</div>
+</div>
+<div>
+<div class="card" id="k2_sc"><h2>Schemat</h2><div id="k2_svgw"></div><div id="k2_chips"></div><div id="k2_pn"></div></div>
+<div class="card"><h2>Napęd</h2>
+<div class="f"><label>Sposób napędu</label><select id="k2_dt"><option value="belt">pas cierny od dołu, napęd na końcu</option><option value="mid">pas cierny od dołu, napęd środkowy</option><option value="omg">pas cierny od dołu, napęd omega</option><option value="orb">paski okrągłe między rolkami</option><option value="pv">paski poli-V między rolkami</option></select></div>
+<div class="f"><label>Rolki na jeden napęd<small>strefa z jednego silnika</small></label><input id="k2_ng" type="number" step="1" value="10"></div>
+<div class="f" id="k2_rpos"><label>Położenie napędu w strefie</label><select id="k2_pos"><option value="e">na końcu</option><option value="c">w środku</option></select></div>
+<div class="f"><label>Rodzaj silnika</label><select id="k2_mty"><option value="asw">asynchroniczny + ślimakowa</option><option value="asc" selected>asynchroniczny + walcowa</option><option value="srv">serwonapęd + planetarna</option><option value="bld">BLDC + przekładnia</option></select></div>
+<div class="f"><label>Sprawność przekładni η</label><input id="k2_eta" type="number" step="0.01" value="0.9"></div>
+<div class="f"><label>Obroty silnika<small>obr/min</small></label><input id="k2_nm" type="number" step="100" value="1400"></div>
+<div class="f"><label>Zapas mocy</label><input id="k2_ks" type="number" step="0.05" value="1.2"></div>
+<div id="k2_bl"><div class="f"><label>Podparcie pasa<small>rolki podpierające między rolkami aktywnymi</small></label><select id="k2_ksup"><option value="1">po każdej rolce</option><option value="2">co 2 rolki</option><option value="3">co 3 rolki</option><option value="4">co 4 rolki</option><option value="5">co 5 rolek</option><option value="6">co 6 rolek</option></select></div>
+<div class="f"><label>Tarcie pas-rolka μ</label><input id="k2_mpr" type="number" step="0.05" value="0.5"></div>
+<div class="f"><label>Szerokość pasa<small>mm</small></label><input id="k2_bw" type="number" step="5" value="50"></div>
+<div class="f"><label>Grubość pasa<small>mm</small></label><input id="k2_tb" type="number" step="0.1" value="2"></div>
+<div class="f"><label>Sztywność pasa k1%<small>N/mm przy 1% wydłużenia</small></label><input id="k2_k1" type="number" step="1" value="10"></div>
+<div class="f"><label>Wstępne wydłużenie pasa<small>%, pas musi być napięty do pracy</small></label><input id="k2_e0" type="number" step="0.1" value="0.5"></div>
+<div class="f"><label>Rolka napinająca<small>naciąg wstępny pasa</small></label><select id="k2_tn"><option value="1">tak</option><option value="0">nie</option></select></div>
+<div class="f"><label>Wysięg bębnów poza strefę<small>mm, do długości pętli pasa</small></label><input id="k2_ov" type="number" step="10" value="100"></div>
+<div class="f"><label>Naddatek na łączenie pasa<small>mm</small></label><input id="k2_spl" type="number" step="5" value="0"></div></div>
+<div id="k2_co"><div class="f"><label>Średnica rowka paska dg<small>mm, koło podziałowe</small></label><input id="k2_dg" type="number" step="1" value="46"></div>
+<div class="f"><label>Kąt rowka β<small>°</small></label><input id="k2_be" type="number" step="5" value="40"></div>
+<div class="f"><label>Tarcie pasek-rowek μ</label><input id="k2_mp2" type="number" step="0.05" value="0.4"></div>
+<div id="k2_r_orb"><div class="f"><label>Średnica paska<small>mm</small></label><input id="k2_dp" type="number" step="0.5" value="5"></div>
+<div class="f"><label>Wydłużenie wstępne paska<small>%</small></label><input id="k2_ep" type="number" step="1" value="8"></div>
+<div class="f"><label>Moduł sprężystości paska<small>MPa</small></label><input id="k2_E" type="number" step="1" value="25"></div></div>
+<div id="k2_r_pv"><div class="f"><label>Naciąg wstępny paska T₀<small>N, z danych producenta</small></label><input id="k2_T0" type="number" step="5" value="60"></div></div>
+<div class="f"><label>Straty na jednym łączu<small>% przenoszonej mocy</small></label><input id="k2_lm" type="number" step="0.5" value="2"></div></div>
+</div>
+</div>
+<div>
+<div class="card"><h2>Wyniki</h2><div class="res" id="k2_res"></div><div id="k2_rng" class="rng"></div><div id="k2_warn"></div>
+<button id="k2_cp" type="button">Kopiuj wyniki</button><div class="note" id="k2_cpmsg"></div><div class="surv"><b>Pomóż ulepszyć kalkulator</b><p class="note">Skopiuj dane tego obliczenia i wklej je w ankiecie (około 2 minuty). Dane nie są wysyłane automatycznie.</p><button id="k2_sv" type="button">Skopiuj dane do ankiety</button><a class="btn" href="https://forms.gle/LQxnayhgNJT4Xt1t9" target="_blank" rel="noopener">Oceń wynik w ankiecie</a><div class="note" id="k2_svmsg"></div><textarea id="k2_svta" readonly rows="6" style="display:none;width:100%;margin-top:8px;font:12px monospace;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea></div></div>
+<div class="card"><h2>Kalibracja modelu pasa</h2><div class="f"><label>Sztywność gięciowa pasa c_b<small>gięcie = c_b · t/D · naciąg</small></label><input id="k2_cbk" type="number" step="0.1" value="0.3"></div><div class="f"><label>Tarcie łożysk rolek pasa<small>efektywne, z uszczelnieniem</small></label><input id="k2_mlk" type="number" step="0.005" value="0.01"></div></div>
+<div class="card"><h2>Z czego składa się siła napędowa strefy</h2><div id="k2_bars"></div></div>
+<p class="note">Dobór wstępny. Tarcia, docisk pasa i straty w paskach są przybliżeniami i wymagają kalibracji pomiarem prądu silnika na działających przenośnikach. Nośność rolki wpisz z katalogu producenta.</p>
+</div>
+</div>
+</div></section><section id="sec-zalozenia"><h1>Założenia i dokładność</h1>
+<p class="sub">Przeczytaj przed użyciem wyników.</p>
+<div class="card"><h2>Czym są te kalkulatory</h2><p>To narzędzia do doboru wstępnego napędu lekkich przenośników: moc, moment, naciąg pasa, długość pasa i geometria układu. Nie zastępują obliczeń według norm ani danych producentów pasów, rolek i napędów.</p></div>
+<div class="card"><h2>Co jest sprawdzone</h2><p>Geometria ścieżki pasa (styczne, kąty opasania, długość pętli) jest liczona analitycznie i sprawdzona na przykładach obliczeniowych. Nie była porównywana z modelem w CAD. Wzór Eulera na przenoszenie siły przez opasanie i bilans sił są standardowe.</p></div>
+<div class="card"><h2>Co nie jest zweryfikowane</h2><p>Współczynniki tarcia, gięcia pasa i oporu łożysk są moimi przybliżeniami, a nie wynikami pomiarów na przenośnikach. Nie wykonano kalibracji na pomiarach mocy. Dlatego każdy wynik ma przedział niepewności.</p></div>
+<div class="card"><h2>Jak czytać przedział niepewności</h2><p>Kalkulator liczy wynik trzykrotnie: ze współczynnikami tarcia i strat pomnożonymi przez 0,6, przez 1 i przez 1,5 (tarcie pasa o rolkę dodatkowo odwrotnie: 1,2 i 0,8). Ten zakres jest przyjęty arbitralnie. To nie jest przedział ufności i nie gwarantuje, że rzeczywista wartość się w nim mieści.</p></div>
+<div class="card"><h2>Najważniejsze uproszczenia</h2><p>Przenośnik taśmowy lekki: tarcie taśmy o blat jest stałe, bez nierówności i zanieczyszczeń. Przenośnik rolkowy: rolka jednostronnie podparta ma połowę kąta opasania rolki podpartej obustronnie, akumulacja jest liczona dla najgorszej strefy, napięcie pasa w strefie przyjęto nie mniejsze niż T₂. Gięcie pasa na rolkach liczone jest wzorem empirycznym z jednym współczynnikiem.</p></div>
+<div class="card"><h2>Co zrobić z wynikiem</h2><p>Traktuj górną granicę przedziału jako ostrożny dobór, a dolną jako wartość optymistyczną. Sprawdź wynik z danymi producenta napędu, pasa i rolek. Jeśli masz pomiary mocy z działającego przenośnika, porównaj je z wynikiem i napisz, gdzie się rozchodzą.</p></div></section>
+</main>
+<script>
+var CHAN="";
+(function(){var PFX="k1_";var ROOT=document.getElementById(PFX+"root");
+
+var g=9.81,UNC={s:1,mp:1},LAST=null,inR=false;
+var SER={asc:[0.09,0.12,0.18,0.25,0.37,0.55,0.75,1.1,1.5,2.2,3,4,5.5,7.5],srv:[0.05,0.1,0.2,0.4,0.75,1,1.5,2,3],bld:[0.05,0.1,0.2,0.4,0.75,1,1.5],er:[0.04,0.06,0.09,0.12,0.18,0.25,0.37,0.55,0.75,1.1]};
+SER.asw=SER.asc;
+var MTP={asw:[0.65,1400],asc:[0.9,1400],srv:[0.92,3000],bld:[0.85,3000],er:[0.75,0]};
+var NAME={end:"napęd czołowy",mot:"elektrorolka",mid:"napęd środkowy",om:"napęd omega"};
+var MN={asw:"asynchroniczny z przekładnią ślimakową",asc:"asynchroniczny z przekładnią walcową",srv:"serwonapęd z przekładnią planetarną",bld:"silnik BLDC z przekładnią",er:"elektrorolka"};
+var SEQ={om:["g1","drv","g2"],mid:["g1","g2","drv","g3"]},SN={om:[-1,1,-1],mid:[-1,1,1,-1]};
+function mk(d){return{d:d,x:0,y:0,sh:"w",cr:0.5,ang:-56}}
+var R={tail:mk(60),head:mk(60),drv:mk(100),g1:mk(40),g2:mk(40),g3:mk(42)};
+var sel=null,out="";
+function $(i){return document.getElementById(PFX+i)}
+function n(i){var x=parseFloat($(i).value);return isNaN(x)?0:x}
+function nx(a,x){for(var i=0;i<a.length;i++)if(a[i]>=x)return a[i];return null}
+function effR(r,t){return r.d/2+(r.sh==="b"?r.cr:0)+t/2}
+function nm_(id,dt){if(id==="tail")return"Rolka ogonowa";if(id==="head")return"Rolka czołowa";if(id==="drv")return"Rolka napędowa";var o=dt==="mid"?{g3:"Rolka dociskowa 1 (bazowa)",g1:"Rolka dociskowa 2",g2:"Rolka przewijająca"}:{g2:"Rolka dociskowa 1 (bazowa)",g1:"Rolka dociskowa 2"};return o[id]||id}
+function lay(dt){
+if(dt==="om"){Object.assign(R.g2,{d:40});Object.assign(R.g1,{d:40,x:100});Object.assign(R.drv,{d:100,x:50,y:60})}
+else if(dt==="mid"){Object.assign(R.g3,{d:42});Object.assign(R.g1,{d:42,x:148});Object.assign(R.g2,{d:42,x:155,y:77});Object.assign(R.drv,{d:60,x:78,y:126})}
+else R.drv.d=100}
+function setPre(){var m=MTP[$("mty").value];if($("dt").value==="end"||$("dt").value==="mot")$("phi").value=180;$("eta").value=m[0];$("nm").value=m[1]}
+function circ(dt,t){var s=SEQ[dt],ref=R[s[s.length-1]],er=effR(ref,t),o=[];s.forEach(function(id,i){var r=R[id],e=effR(r,t),last=i===s.length-1,top=(i===0||last);o.push({id:id,x:last?0:r.x,y:top?e:er+r.y,r:e,s:SN[dt][i]})});return o}
+function path(C){var m=C.length,u=[[-1,0]],len=0,i;
+for(i=0;i<m-1;i++){var a=C[i],b=C[i+1],dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy),k=b.r*b.s-a.r*a.s;if(dd<=Math.abs(k)+1e-6)return null;var th=Math.atan2(dy,dx)-Math.asin(k/dd);u.push([Math.cos(th),Math.sin(th)]);len+=Math.sqrt(dd*dd-k*k)}
+u.push([-1,0]);var wr=[];
+for(i=0;i<m;i++){var s=C[i].s,ui=u[i],uo=u[i+1],gi=Math.atan2(-s*ui[0],s*ui[1]),go=Math.atan2(-s*uo[0],s*uo[1]),sw=(s*(go-gi))%(2*Math.PI);if(sw<0)sw+=2*Math.PI;wr.push(sw);len+=sw*C[i].r}
+return{len:len,wr:wr,u:u,dL:len-Math.abs(C[0].x-C[m-1].x)}}
+function dr(x,y,r,dv,id){var on=id&&id===sel;return '<circle '+(id?'class="rl" data-id="'+id+'" ':'')+'cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(dv?'var(--acc)':'var(--card)')+'" fill-opacity="'+(dv?.85:1)+'" stroke="'+(on?'var(--warn)':'var(--text)')+'" stroke-width="'+(on?3.5:2)+'"/>'+(dv?'<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" fill="#fff" font-weight="700" pointer-events="none">M</text>':'')}
+function draw(L,H,dt,rt,acc,la,dm){
+var Lp=340,R0=16,d=Math.min(Math.asin(Math.min(H/L,1)),0.7),c=Math.cos(d),s=Math.sin(d),sw=(dt==="mid"||dt==="om");
+var x0=60,y0=105+Lp*s,hx=x0+Lp*c,hy=y0-Lp*s,gy=y0+125,R2=2*R0,cx=Lp/2;
+var o='<svg viewBox="0 0 560 '+(gy+34)+'" role="img" aria-label="Schemat przenośnika" style="font:11px system-ui,sans-serif">';
+o+='<line x1="20" y1="'+gy+'" x2="540" y2="'+gy+'" stroke="var(--line)" stroke-width="2"/>';
+o+='<line x1="'+x0+'" y1="'+(y0+R0)+'" x2="'+x0+'" y2="'+gy+'" stroke="var(--mut)" stroke-width="3"/>';
+o+='<line x1="'+hx+'" y1="'+(hy+R0)+'" x2="'+hx+'" y2="'+gy+'" stroke="var(--mut)" stroke-width="3"/>';
+if(H>0.01)o+='<line x1="'+hx+'" y1="'+hy+'" x2="'+(hx+34)+'" y2="'+hy+'" stroke="var(--mut)" stroke-dasharray="3 3"/><line x1="'+(hx+28)+'" y1="'+hy+'" x2="'+(hx+28)+'" y2="'+y0+'" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="'+(hx+34)+'" y="'+((hy+y0)/2+4)+'" fill="var(--mut)">H</text>';
+o+='<g transform="translate('+x0+','+y0+') rotate('+(-d*180/Math.PI).toFixed(2)+')">';
+var p='M0,0 L'+Lp+',0 A'+R0+','+R0+' 0 0 1 '+Lp+','+R2;
+if(sw)p+=' L'+(cx+46)+','+R2+' L'+(cx+30)+','+(R2+34)+' L'+(cx-30)+','+(R2+34)+' L'+(cx-46)+','+R2;
+p+=' L0,'+R2+' A'+R0+','+R0+' 0 0 1 0,0 Z';
+o+='<rect x="'+R0+'" y="0" width="'+(Lp-R0)+'" height="5" fill="var(--line)"/>';
+o+='<path d="'+p+'" fill="none" stroke="var(--text)" stroke-width="2.5" stroke-linejoin="round"/>';
+var bx=[];
+if(acc){var nb=Math.max(1,Math.min(8,Math.round(la/L*Lp/36)));for(var m=0;m<nb;m++)bx.push(Lp-R0-8-(m+1)*36);o+='<rect x="'+(Lp-R0+2)+'" y="-26" width="4" height="26" fill="var(--bad)"/>'}else bx=[Lp*0.15,Lp*0.42,Lp*0.68];
+for(var z=0;z<bx.length;z++)o+='<rect x="'+bx[z]+'" y="-24" width="34" height="24" rx="2" fill="var(--acc)" fill-opacity=".25" stroke="var(--acc)"/>';
+o+=dr(0,R0,R0,false,"tail")+dr(Lp,R0,R0,dt==="mot",sw?"head":"drv");
+if(dt==="end")o+='<rect x="'+(Lp+R0+3)+'" y="'+(R0-10)+'" width="24" height="20" rx="3" fill="var(--acc)" fill-opacity=".85"/><text x="'+(Lp+R0+15)+'" y="'+(R0+4)+'" text-anchor="middle" fill="#fff" font-weight="700">M</text>';
+if(dm){var yl=94,yt=-62,xh=Lp+R0+(dt==="end"?58:44),yb=R2+(sw?34:0);
+function dl(a,b,c2,d2,dash){return '<line x1="'+a+'" y1="'+b+'" x2="'+c2+'" y2="'+d2+'" stroke="var(--mut)" stroke-width="1"'+(dash?' stroke-dasharray="3 3"':'')+'/>'}
+o+=dl(0,R0,0,yl+5,1)+dl(Lp,R0,Lp,yl+5,1)+dl(0,yl,Lp,yl)+dl(0,yl-4,0,yl+4)+dl(Lp,yl-4,Lp,yl+4);
+o+='<text x="'+(Lp/2)+'" y="'+(yl-5)+'" text-anchor="middle" fill="var(--text)">Rozstaw osi rolek '+Math.round(dm.ax)+' mm</text>';
+o+=dl(-R0,-3,-R0,yt-5,1)+dl(Lp+R0,-3,Lp+R0,yt-5,1)+dl(-R0,yt,Lp+R0,yt)+dl(-R0,yt-4,-R0,yt+4)+dl(Lp+R0,yt-4,Lp+R0,yt+4);
+o+='<text x="'+(Lp/2)+'" y="'+(yt-5)+'" text-anchor="middle" fill="var(--text)">Długość całkowita '+Math.round(dm.tot)+' mm</text>';
+o+=dl(Lp+R0+3,0,xh+5,0,1)+dl((sw?cx+30:Lp),yb,xh+5,yb,1)+dl(xh,0,xh,yb)+dl(xh-4,0,xh+4,0)+dl(xh-4,yb,xh+4,yb);
+o+='<text x="'+(xh+8)+'" y="'+(yb/2-8)+'" fill="var(--text)">Wysokość</text><text x="'+(xh+8)+'" y="'+(yb/2+5)+'" fill="var(--text)">zabudowy</text><text x="'+(xh+8)+'" y="'+(yb/2+18)+'" fill="var(--text)">'+Math.round(dm.hz)+' mm</text>'}
+o+='<text x="'+(Lp/2-10)+'" y="-34" fill="var(--mut)">kierunek →</text></g>';
+o+='</svg>';
+return o}
+function inset(C,G){var m=C.length,rf=C[m-1],oth=C.slice(0,m-1);
+var hs=oth.filter(function(c){return Math.abs(c.x-rf.x)>0.5}).sort(function(a,b){return a.x-b.x}),vs=oth.filter(function(c){return Math.abs(c.y-rf.y)>0.5}).sort(function(a,b){return a.y-b.y});
+var xs=[],ys=[0];C.forEach(function(c){xs.push(c.x-c.r,c.x+c.r);ys.push(c.y+c.r)});
+var x0=Math.min.apply(0,xs)-30,x1=Math.max.apply(0,xs)+30,y0=-12,y1=Math.max.apply(0,ys)+12;
+var ML=26+16*vs.length,MT=30+15*hs.length,sc=Math.min(260/(x1-x0),160/(y1-y0)),W2=Math.max(Math.round((x1-x0)*sc)+ML+10,340),H2=Math.round((y1-y0)*sc)+MT+14;
+function X(x){return(x-x0)*sc+ML}function Y(y){return(y-y0)*sc+MT}
+function Pt(x,y){return X(x).toFixed(1)+','+Y(y).toFixed(1)}
+function ln(a,b,c,d,dash){return '<line x1="'+a.toFixed(1)+'" y1="'+b.toFixed(1)+'" x2="'+c.toFixed(1)+'" y2="'+d.toFixed(1)+'" stroke="var(--mut)" stroke-width="1"'+(dash?' stroke-dasharray="3 3"':'')+'/>'}
+var d='M'+Pt(C[0].x+30,0),i;
+for(i=0;i<m;i++){var c=C[i],s=c.s,ui=G.u[i],uo=G.u[i+1],rp=(c.r*sc).toFixed(1);
+d+=' L'+Pt(c.x+c.r*s*ui[1],c.y-c.r*s*ui[0])+' A'+rp+','+rp+' 0 '+(G.wr[i]>Math.PI?1:0)+' '+(s>0?1:0)+' '+Pt(c.x+c.r*s*uo[1],c.y-c.r*s*uo[0])}
+d+=' L'+Pt(C[m-1].x-30,0);
+var o='<svg viewBox="0 0 '+W2+' '+H2+'" role="img" aria-label="Układ napędu z wymiarami" style="font:11px system-ui,sans-serif;margin-top:8px">';
+o+='<text x="8" y="14" fill="var(--mut)">Układ napędu w skali, wymiary od osi bazowej (mm)</text>';
+var rx=X(rf.x),ry=Y(rf.y);
+hs.forEach(function(c,k){var yl=MT-15*(k+1),cx=X(c.x);
+o+=ln(cx,Y(c.y),cx,yl-4,1)+ln(rx,yl,cx,yl)+ln(rx,yl-3,rx,yl+3)+ln(cx,yl-3,cx,yl+3);
+o+='<text x="'+((rx+cx)/2).toFixed(1)+'" y="'+(yl-3)+'" text-anchor="middle" font-size="10" fill="var(--text)">'+Math.round(c.x-rf.x)+'</text>'});
+if(hs.length)o+=ln(rx,ry,rx,MT-15*hs.length-4,1);
+vs.forEach(function(c,k){var xl=ML-16*(k+1),cy=Y(c.y);
+o+=ln(X(c.x),cy,xl-4,cy,1)+ln(xl,ry,xl,cy)+ln(xl-3,ry,xl+3,ry)+ln(xl-3,cy,xl+3,cy);
+o+='<text transform="rotate(-90 '+(xl-3)+' '+((ry+cy)/2).toFixed(1)+')" x="'+(xl-3)+'" y="'+((ry+cy)/2).toFixed(1)+'" text-anchor="middle" font-size="10" fill="var(--text)">'+Math.round(c.y-rf.y)+'</text>'});
+if(vs.length)o+=ln(rx,ry,ML-16*vs.length-4,ry,1);
+o+='<path d="'+d+'" fill="none" stroke="var(--text)" stroke-width="2.5" stroke-linejoin="round"/>';
+C.forEach(function(c,k){var r=R[c.id],on=c.id===sel,dv=c.id==="drv",isr=(k===m-1),pr=Math.max(r.d/2*sc,3),cx=X(c.x),cy=Y(c.y);
+o+='<circle class="rl" data-id="'+c.id+'" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+pr.toFixed(1)+'" fill="'+(dv?'var(--acc)':'var(--card)')+'" fill-opacity="'+(dv?.85:1)+'" stroke="'+(on?'var(--warn)':'var(--text)')+'" stroke-width="'+(on?3.5:1.8)+'"/>';
+if(isr)o+=ln(cx-6,cy,cx+6,cy)+ln(cx,cy-6,cx,cy+6);
+o+='<text x="'+cx.toFixed(1)+'" y="'+(cy+(isr?15:4)).toFixed(1)+'" text-anchor="middle" font-size="10" pointer-events="none" fill="'+(dv?'#fff':'var(--mut)')+'">'+(dv?'M ':'')+'Ø'+r.d+'</text>'});
+return o+'</svg>'}
+function panel(){var r=R[sel],dt=$("dt").value;
+if(!r){$("pn").innerHTML='<div class="note">Kliknij rolkę na schemacie lub przycisk powyżej, aby edytować jej średnicę, kształt, powłokę i położenie.</div>';return}
+var sw=(dt==="mid"||dt==="om"),sq=sw?SEQ[dt]:[],inG=sq.indexOf(sel)>=0,first=sq[0],last=sq[sq.length-1];
+function F(k,l,v,st){return '<div class="f"><label>'+l+'</label><input data-k="'+k+'" type="number" step="'+(st||1)+'" value="'+v+'"></div>'}
+function S(k,l,o,v){return '<div class="f"><label>'+l+'</label><select data-k="'+k+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+(String(x[0])===String(v)?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'}
+var h='<b>'+nm_(sel,dt)+'</b>'+F("d","Średnica Ø (mm)",r.d)+S("sh","Kształt",[["w","walec"],["b","baryłka"],["g","walec z rowkiem prowadzącym"]],r.sh);
+if(r.sh==="b")h+=F("cr","Wypukłość baryłki (mm)",r.cr,0.1);
+if(sel==="drv")h+=S("mat","Powłoka",[[0.25,"stal gładka"],[0.35,"guma gładka"],[0.4,"guma rowkowana"],[0.35,"poliuretan"]],$("mu").value);
+if(inG){if(sel===last)h+='<div class="note">Rolka bazowa: punkt odniesienia (0, 0) dla pozostałych rolek.</div>';else{h+=F("x","Odległość pozioma od osi rolki bazowej (mm)",r.x);if(sel!==first)h+=F("y","Odległość pionowa od osi rolki bazowej (mm, w dół)",r.y);else h+='<div class="note">Rolka na linii taśmy: wysokość wynika ze średnic rolek.</div>'}if(sel===last&&$("tn").value==="g")h+=F("ang","Kierunek ruchu napinacza (°)",r.ang)}
+h+='<div class="note">Baryłka centruje taśmę. Zwykle stosuje się ją na jednej lub dwóch rolkach. Wpływa na prowadzenie i średnicę efektywną, nie na moc. Wymiary liczone od osi rolki bazowej (pierwszej rolki dociskowej od lewej).</div>';
+$("pn").innerHTML=h;
+$("pn").querySelectorAll("[data-k]").forEach(function(el){el.addEventListener("input",function(){var k=el.getAttribute("data-k"),v=parseFloat(el.value);
+if(k==="mat"){$("mu").value=el.value}else if(k==="sh"){R[sel].sh=el.value;panel()}else R[sel][k]=isNaN(v)?0:v;calc()})})}
+
+function calc(){if(inR)return;calc0();if(!LAST){$("rng").innerHTML="";return}
+var nom=LAST;inR=true;UNC.s=0.6;UNC.mp=1.2;calc0();var lo=LAST;UNC.s=1.5;UNC.mp=0.8;calc0();var hi=LAST;UNC.s=1;UNC.mp=1;calc0();inR=false;
+$("rng").innerHTML=(lo&&hi)?rngText(lo,nom,hi):""}
+function rngText(lo,nom,hi){function w(x){return Math.round(x)}function kw(x){return(x===null||x===undefined)?"powyżej zakresu":String(x).replace(".",",")+" kW"}function fm(x){return x>=99?">99":x.toFixed(2).replace(".",",")}
+return '<b>Przedział niepewności</b> (współczynniki tarcia i strat ×0,6 do ×1,5): moc na wale '+w(lo.P)+' do '+w(hi.P)+' W (nominalnie '+w(nom.P)+' W), silnik '+kw(lo.Ps)+' do '+kw(hi.Ps)+', siła '+w(lo.F)+' do '+w(hi.F)+' N.'+(lo.sf!==undefined?' Zapas poślizgu '+fm(hi.sf)+' do '+fm(lo.sf)+'.':'')+' To zakres wynikający z przybliżonych współczynników, a nie przedział ufności.'}
+function calc0(){LAST=null;
+var B=n("B"),L=n("L"),H=n("H"),v=n("v"),mt=n("mt"),acc=$("ac").value==="1",la=n("la"),mp=n("mp"),q=n("q"),t=n("t"),k1=n("k1"),ep=n("ep"),em=n("em"),muT=n("mT")*UNC.s,rt=$("rt").value,sp=n("sp"),dt=$("dt").value,mty=$("mty").value,tn=$("tn").value,eta=n("eta"),nm=n("nm"),mu=n("mu"),phi0=n("phi"),ks=n("ks"),Fs=n("fs"),cb=n("cb")*UNC.s,ml=n("ml")*UNC.s;
+var W=[],i,j;
+var bad=B<=0||L<=0||v<=0||eta<=0||k1<=0||t<0||em<=0;
+for(var key in R)if(R[key].d<=0)bad=true;
+if(bad){$("warn").innerHTML='<div class="w bad">Uzupełnij pola wartościami większymi od zera (także średnice rolek).</div>';return}
+if(H>L){H=L;W.push(["bad","Wzniesienie większe niż długość. Przyjęto H = L."])}
+if(acc&&la>L)la=L;
+var sw=(dt==="mid"||dt==="om"),re=t/2,C=null,G=null;
+if(sw){C=circ(dt,t);G=path(C);
+for(i=0;i<C.length;i++)for(j=i+1;j<C.length;j++)if(Math.hypot(C[i].x-C[j].x,C[i].y-C[j].y)<C[i].r+C[j].r-0.01)G=null;
+if(!G)W.push(["bad","Rolki w układzie napędu nachodzą na siebie lub styczna jest niemożliwa. Zmień położenia lub średnice rolek."])}
+var phi=(sw&&G)?G.wr[SEQ[dt].indexOf("drv")]*180/Math.PI:(sw?180:phi0);
+$("phi").disabled=sw;if(sw)$("phi").value=phi.toFixed(0);
+var dT=R.tail.d+2*(R.tail.sh==="b"?R.tail.cr:0),hr=sw?R.head:R.drv,dH2=hr.d+2*(hr.sh==="b"?hr.cr:0),low=0;
+if(sw&&C)C.forEach(function(c){var r=R[c.id];low=Math.max(low,c.y+r.d/2+(r.sh==="b"?r.cr:0))});
+var dm={ax:L*1000,tot:L*1000+dT/2+dH2/2,hz:Math.max(dT,dH2)+t+low};
+$("svgw").innerHTML=draw(L,H,dt,rt,acc,la,dm)+(G?inset(C,G):"");
+var ids=sw?["tail","head"].concat(SEQ[dt].slice().reverse()):["tail","drv"];
+$("chips").innerHTML=ids.map(function(id){return '<button type="button" class="chip'+(id===sel?' on':'')+'" data-id="'+id+'">'+nm_(id,dt)+' Ø'+R[id].d+'</button>'}).join("");
+var d=Math.asin(H/L),dd=d*180/Math.PI,cd=Math.cos(d),sd=H/L,mB=q*B/1000,er=(mty==="er");
+var Fbed=muT*g*(mB*L+mt)*cd,Fret=(rt==="f"?0.03:muT)*g*mB*L*cd,Fst=g*mt*sd,Facc=acc?mp*g*mt*(la/L)*cd:0;
+var Fb=Fbed+Fret+Fst+Facc+Fs;
+var rolls=[{id:"tail",w:Math.PI}];
+if(sw){rolls.push({id:"head",w:Math.PI});SEQ[dt].forEach(function(id,k){rolls.push({id:id,w:G?G.wr[k]:Math.PI})})}else rolls.push({id:"drv",w:Math.PI});
+var sumInv=0,bearSum=0;
+rolls.forEach(function(r){sumInv+=(r.w/Math.PI)/R[r.id].d;if(!(dt==="mot"&&r.id==="drv"))bearSum+=Math.sin(r.w/2)});
+var e=Math.exp(mu*phi*Math.PI/180),T2min=ep*k1*B;
+var FU=Fb,T1=0,T2=0,fb=0,fl=0;
+for(i=0;i<80;i++){T2=Math.max(FU/(e-1),T2min);T1=T2+FU;var Tm=(T1+T2)/2;fb=cb*t*Tm*sumInv;fl=ml*0.3*2*Tm*bearSum;FU=0.5*FU+0.5*(Fb+fb+fl)}
+T2=Math.max(FU/(e-1),T2min);T1=T2+FU;
+var slip=FU/(e-1)>T2min;
+var Dr=R.drv,Deff=Dr.d+2*(Dr.sh==="b"?Dr.cr:0);
+var PA=FU*v/1000,PM=PA/eta*ks,Ps=nx(SER[mty],PM);
+var nb=60*v/(Math.PI*Deff/1000),M=FU*Deff/2000;
+var ir=er?0:nm/nb,Mm=er?M:M/(ir*eta);
+var eT1=T1/(B*k1),em1=(T1+T2)/2/(B*k1);
+var rH=effR(sw?R.head:R.drv,t),rT=effR(R.tail,t),ra=Math.max(rH,rT),rb=Math.min(rH,rT),Lm=L*1000,al=Math.asin(Math.min((ra-rb)/Lm,1));
+var Lopen=2*Math.sqrt(Lm*Lm-(ra-rb)*(ra-rb))+ra*(Math.PI+2*al)+rb*(Math.PI-2*al),Lb=Lopen+(G?G.dL:0);
+var stretch=Lb*em1/100,shift=stretch/2,cut=Lb/(1+em1/100)+sp,tlab="Przesunięcie rolki ogonowej";
+if(tn==="g"&&sw&&G){var m2=C.length,a=R[SEQ[dt][m2-1]].ang*Math.PI/180,C2=C.map(function(c){return{x:c.x,y:c.y,r:c.r,s:c.s}});C2[m2-1].x+=Math.cos(a);C2[m2-1].y+=Math.sin(a);var G2=path(C2);tlab="Skok rolki napinającej";
+if(G2&&Math.abs(G2.dL-G.dL)>0.05)shift=stretch/Math.abs(G2.dL-G.dL);else W.push(["","Ruch napinacza w tym kierunku prawie nie zmienia długości drogi taśmy. Zmień kierunek."])}
+var k1req=T1/B/em,ncr=0;rolls.forEach(function(r){if(R[r.id].sh==="b")ncr++});
+if(eT1>em)W.push(["bad","Wydłużenie przy T₁ ("+eT1.toFixed(2)+"%) przekracza dopuszczalne. Potrzebna taśma o k1% min. "+k1req.toFixed(0)+" N/mm."]);
+if(dd>12)W.push(["bad","Nachylenie "+dd.toFixed(1)+"° jest duże dla gładkiej taśmy. Rozważ taśmę z profilem."]);
+if(acc&&mp>=muT)W.push(["","Tarcie towar-taśma jest nie mniejsze niż taśma-blat. Przy akumulacji taśma może blokować się na blacie."]);
+if(!Ps)W.push(["bad","Wymagana moc przekracza typowy zakres dla tego rodzaju silnika."]);
+if(ncr>2)W.push(["","Więcej niż dwie rolki baryłkowe może utrudniać prowadzenie taśmy."]);
+if(ncr===0){var gd=0;rolls.forEach(function(r){if(R[r.id].sh==="g")gd=1});if(!gd)W.push(["","Żadna rolka nie centruje taśmy (baryłka lub rowek). Taśma może zbiegać na bok."])}
+var small=false;rolls.forEach(function(r){if(R[r.id].d<45)small=true});
+if(small)W.push(["","Rolki o średnicy poniżej 45 mm mocno zwiększają gięcie taśmy. Sprawdź minimalną średnicę dla Twojej taśmy."]);
+if(!W.length)W.push(["ok","Brak ostrzeżeń dla przyjętych danych."]);
+function k(l,val,cl){return '<div class="k '+(cl||"")+'"><span>'+l+'</span><b>'+val+'</b></div>'}
+LAST={F:FU,P:PM*1000,Ps:Ps};$("res").innerHTML=k("Zalecany silnik: "+MN[mty],Ps?Ps+" kW":"poza zakresem","big")+
+k("Siła obwodowa F_U",FU.toFixed(0)+" N")+k("Moc na bębnie",(PA*1000).toFixed(0)+" W")+
+k("Moc wymagana na wale",(PM*1000).toFixed(0)+" W")+k("Moment na bębnie",M.toFixed(1)+" Nm")+
+k("Moment na wale silnika",er?"wbudowany":Mm.toFixed(2)+" Nm")+k("Przełożenie",er?"wbudowane":"ok. "+ir.toFixed(1)+" : 1")+
+k("Obroty bębna",nb.toFixed(1)+" obr/min")+
+k("Naciąg T₁ / T₂",T1.toFixed(0)+" / "+T2.toFixed(0)+" N")+k("T₂ wyznacza",slip?"poślizg":"naciąg wstępny")+
+k("Wydłużenie przy T₁",eT1.toFixed(2)+" %")+k("Kąt opasania φ",phi.toFixed(0)+"°")+
+k("Długość pętli z geometrii",Lb.toFixed(0)+" mm")+k("Długość taśmy do wykroju",cut.toFixed(0)+" mm","big")+
+k("Wydłużenie taśmy (średnie)",stretch.toFixed(1)+" mm")+k(tlab,shift.toFixed(1)+" mm","big");
+$("warn").innerHTML=W.map(function(w){return '<div class="w '+w[0]+'">'+w[1]+'</div>'}).join("");
+var parts=[["Blat (nośna)",Fbed],["Taśma powrotna",Fret],["Wzniesienie",Fst],["Akumulacja",Facc],["Gięcie taśmy",fb],["Łożyska rolek",fl],["Dodatkowe",Fs]];
+$("bars").innerHTML=parts.map(function(a){var pc=FU>0?a[1]/FU*100:0;return '<div class="bar"><span>'+a[0]+'</span><div><i style="width:'+pc.toFixed(0)+'%"></i></div><em>'+a[1].toFixed(0)+' N</em></div>'}).join("");
+$("cap").textContent=NAME[dt]+", L = "+L+" m, H = "+H+" m, δ = "+dd.toFixed(1)+"°";
+out="Przenośnik lekki B="+B+" mm, L="+L+" m, H="+H+" m, v="+v+" m/s, "+NAME[dt]+", "+MN[mty]+"\nF_U="+FU.toFixed(0)+" N, moc na wale "+(PM*1000).toFixed(0)+" W, zalecany "+(Ps||"?")+" kW\nT1="+T1.toFixed(0)+" N, T2="+T2.toFixed(0)+" N, phi="+phi.toFixed(0)+" deg\nDługość pętli "+Lb.toFixed(0)+" mm, wykrój "+cut.toFixed(0)+" mm, "+tlab.toLowerCase()+" "+shift.toFixed(1)+" mm\nRolka napędowa Ø"+Dr.d+" mm: "+nb.toFixed(1)+" obr/min, moment "+M.toFixed(1)+" Nm";
+}
+function applyDT(dt){lay(dt);$("dt").value=dt;$("tn").value=dt==="mid"?"g":"tail";sel=null;setPre();panel();calc()}
+$("dt").addEventListener("change",function(){var dt=$("dt").value;if(dt==="mot")$("mty").value="er";else if($("mty").value==="er")$("mty").value="asc";applyDT(dt)});
+$("mty").addEventListener("change",function(){var m=$("mty").value;if(m==="er")applyDT("mot");else if($("dt").value==="mot")applyDT("end");else{setPre();calc()}});
+ROOT.querySelectorAll("input,select").forEach(function(el){if(el.id!=="dt"&&el.id!=="mty")el.addEventListener("input",calc)});
+$("sc").addEventListener("click",function(e){var el=e.target.closest("[data-id]");if(el){sel=el.getAttribute("data-id");panel();calc()}});
+$("cp").addEventListener("click",function(){var m=$("cpmsg");try{navigator.clipboard.writeText(out).then(function(){m.textContent="Skopiowano."},function(){m.textContent="Nie udało się skopiować."})}catch(e){m.textContent="Nie udało się skopiować."}});
+applyDT("om");
+
+function surveyText(){var T=["Dane z kalkulatora (wersja 1)","Kalkulator: Przenośnik taśmowy lekki","Kanał (z adresu): "+(CHAN||"brak")];
+ROOT.querySelectorAll(".f").forEach(function(f){if(f.offsetParent===null)return;var lab=f.querySelector("label"),el=f.querySelector("input,select");if(!lab||!el)return;var t=lab.childNodes[0]?lab.childNodes[0].textContent:"";var v=el.tagName==="SELECT"?el.options[el.selectedIndex].text:el.value;T.push(t.trim()+": "+v)});
+try{T.push("Rolki: "+JSON.stringify(R))}catch(e){}
+T.push("Wynik: "+String(out).replace(/\n/g," | "));var rg=$("rng");if(rg&&rg.textContent)T.push("Przedział: "+rg.textContent);return T.join("\n")}
+$("sv").addEventListener("click",function(){var t=surveyText(),m=$("svmsg"),ta=$("svta");
+function manual(){ta.style.display="block";ta.value=t;ta.focus();ta.select();m.textContent="Zaznacz i skopiuj tekst ręcznie, potem wklej go w ankiecie."}
+try{navigator.clipboard.writeText(t).then(function(){m.textContent="Skopiowano. Wklej w polu Dane z kalkulatora w ankiecie.";ta.style.display="none"},manual)}catch(e){manual()}});
+
+})();
+(function(){var PFX="k2_";var ROOT=document.getElementById(PFX+"root");
+
+var g=9.81,UNC={s:1,mp:1},LAST=null,inR=false;
+var SER={asc:[0.09,0.12,0.18,0.25,0.37,0.55,0.75,1.1,1.5,2.2,3,4,5.5,7.5],srv:[0.05,0.1,0.2,0.4,0.75,1,1.5,2,3],bld:[0.05,0.1,0.2,0.4,0.75,1,1.5]};
+SER.asw=SER.asc;
+var MTP={asw:[0.65,1400],asc:[0.9,1400],srv:[0.92,3000],bld:[0.85,3000]};
+var DN={belt:"pas cierny, napęd na końcu",omg:"pas cierny, napęd omega",orb:"paski okrągłe",pv:"paski poli-V"};
+function $(i){return document.getElementById(PFX+i)}
+function n(i){var x=parseFloat($(i).value);return isNaN(x)?0:x}
+function nx(a,x){for(var i=0;i<a.length;i++)if(a[i]>=x)return a[i];return null}
+var out="";
+function path(C,uin,uout){var m=C.length,u=[uin||[-1,0]],len=0,i;
+for(i=0;i<m-1;i++){var a=C[i],b=C[i+1],dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy),k=b.r*b.s-a.r*a.s;if(dd<=Math.abs(k)+1e-6)return null;var th=Math.atan2(dy,dx)-Math.asin(k/dd);u.push([Math.cos(th),Math.sin(th)]);len+=Math.sqrt(dd*dd-k*k)}
+u.push(uout||[-1,0]);var wr=[];
+for(i=0;i<m;i++){var s=C[i].s,ui=u[i],uo=u[i+1],gi=Math.atan2(-s*ui[0],s*ui[1]),go=Math.atan2(-s*uo[0],s*uo[1]),sw=(s*(go-gi))%(2*Math.PI);if(sw<0)sw+=2*Math.PI;wr.push(sw);len+=sw*C[i].r}
+return{len:len,wr:wr,u:u,dL:len-Math.abs(C[0].x-C[m-1].x)}}
+function omg(P){var re=P.t/2,ro=P.dop/2+re,rd=P.Db/2+re,C=[{id:"om",x:P.s,y:ro,r:ro,s:-1},{id:"drv",x:P.s/2,y:ro+P.v,r:rd,s:1},{id:"om",x:0,y:ro,r:ro,s:-1}];
+if(P.s<2*ro||Math.hypot(P.s/2,P.v)<ro+rd)return null;var G=path(C);if(!G)return null;
+var xs=[-ro,P.s+ro,P.s/2-rd,P.s/2+rd],ys=[0,ro+P.v+rd],x0=Math.min.apply(0,xs)-30,x1=Math.max.apply(0,xs)+30,y0=-12,y1=Math.max.apply(0,ys)+12,ML=48,MT=46,sc=Math.min(240/(x1-x0),150/(y1-y0)),W2=Math.max(Math.round((x1-x0)*sc)+ML+10,340),H2=Math.round((y1-y0)*sc)+MT+12;
+function X(x){return(x-x0)*sc+ML}function Y(y){return(y-y0)*sc+MT}
+function Pt(x,y){return X(x).toFixed(1)+','+Y(y).toFixed(1)}
+function ln(a,b,c,d,da){return '<line x1="'+a.toFixed(1)+'" y1="'+b.toFixed(1)+'" x2="'+c.toFixed(1)+'" y2="'+d.toFixed(1)+'" stroke="var(--mut)" stroke-width="1"'+(da?' stroke-dasharray="3 3"':'')+'/>'}
+var d='M'+Pt(C[0].x+30,0),i;
+for(i=0;i<3;i++){var c=C[i],sg=c.s,ui=G.u[i],uo=G.u[i+1],rp=(c.r*sc).toFixed(1);
+d+=' L'+Pt(c.x+c.r*sg*ui[1],c.y-c.r*sg*ui[0])+' A'+rp+','+rp+' 0 '+(G.wr[i]>Math.PI?1:0)+' '+(sg>0?1:0)+' '+Pt(c.x+c.r*sg*uo[1],c.y-c.r*sg*uo[0])}
+d+=' L'+Pt(-30,0);
+var o='<svg viewBox="0 0 '+W2+' '+H2+'" role="img" aria-label="Napęd omega w skali" style="font:11px system-ui,sans-serif;margin-top:8px">';
+o+='<text x="8" y="14" fill="var(--mut)">Napęd omega w skali, wymiary w mm, φ = '+(G.wr[1]*180/Math.PI).toFixed(0)+'°</text>';
+var bx=X(0),gx=X(P.s),by=Y(C[0].y),yl=MT-18,xl=ML-24,dy=Y(C[1].y);
+o+=ln(bx,by,bx,yl-4,1)+ln(gx,by,gx,yl-4,1)+ln(bx,yl,gx,yl)+ln(bx,yl-3,bx,yl+3)+ln(gx,yl-3,gx,yl+3);
+o+='<text x="'+((bx+gx)/2).toFixed(1)+'" y="'+(yl-5)+'" text-anchor="middle" font-size="10" fill="var(--text)">s = '+Math.round(P.s)+'</text>';
+o+=ln(bx,by,xl-4,by,1)+ln(X(P.s/2),dy,xl-4,dy,1)+ln(xl,by,xl,dy)+ln(xl-3,by,xl+3,by)+ln(xl-3,dy,xl+3,dy);
+o+='<text transform="rotate(-90 '+(xl-4)+' '+((by+dy)/2).toFixed(1)+')" x="'+(xl-4)+'" y="'+((by+dy)/2).toFixed(1)+'" text-anchor="middle" font-size="10" fill="var(--text)">v = '+Math.round(P.v)+'</text>';
+o+='<path d="'+d+'" fill="none" stroke="var(--text)" stroke-width="2.5" stroke-linejoin="round"/>';
+[[C[0],P.dop,0],[C[1],P.Db,1],[C[2],P.dop,0]].forEach(function(q){var pp=Pt(q[0].x,q[0].y).split(',');
+o+='<circle cx="'+pp[0]+'" cy="'+pp[1]+'" r="'+Math.max(q[1]/2*sc,3).toFixed(1)+'" fill="'+(q[2]?'var(--acc)':'var(--card)')+'" fill-opacity="'+(q[2]?.85:1)+'" stroke="var(--text)" stroke-width="1.8"/><text x="'+pp[0]+'" y="'+(parseFloat(pp[1])+4)+'" text-anchor="middle" font-size="10" fill="'+(q[2]?'#fff':'var(--mut)')+'">'+(q[2]?'M ':'')+'Ø'+q[1]+'</text>'});
+return{svg:o+'</svg>',G:G,C:C}}
+function tens(T,t){var rn=T.d/2+t/2,C=[{x:T.a/2,y:0,r:0,s:-1},{x:0,y:rn-T.dl,r:rn,s:-1},{x:-T.a/2,y:0,r:0,s:-1}];
+if(T.dl<=0||Math.hypot(T.a/2,T.dl-rn)<=rn+0.5)return null;var G=path(C);if(!G)return null;return{C:C,G:G,len:G.len,wr:G.wr[1]}}
+function tskok(stretch,t){var T0=R.tns,b=tens(T0,t);if(!b)return null;var tg=b.len+stretch,lo=T0.dl,hi=T0.dl+600,i;
+function f(dl){var q=tens({d:T0.d,a:T0.a,dl:dl},t);return q?q.len:0}
+if(f(hi)<tg)return null;for(i=0;i<60;i++){var m=(lo+hi)/2;if(f(m)<tg)lo=m;else hi=m}return hi-T0.dl}
+function lay(dt){if(dt==="mid"){R.drv.d=60;R.drv.x=78;R.drv.y=126;R.mb.d=42;R.m2.d=42;R.m2.x=148;R.mw.d=42;R.mw.x=155;R.mw.y=77}else R.drv.d=100}
+function mid(P){var re=P.t/2,e=function(r){return r.d/2+(r.sh==="b"?r.cr:0)+re},rb=e(R.mb),
+C=[{id:"m2",x:R.m2.x,y:e(R.m2),r:e(R.m2),s:-1},{id:"mw",x:R.mw.x,y:rb+R.mw.y,r:e(R.mw),s:1},{id:"drv",x:R.drv.x,y:rb+R.drv.y,r:e(R.drv),s:1},{id:"mb",x:0,y:rb,r:rb,s:-1}],i,j;
+for(i=0;i<4;i++)for(j=i+1;j<4;j++)if(Math.hypot(C[i].x-C[j].x,C[i].y-C[j].y)<C[i].r+C[j].r-0.01)return null;
+var G=path(C);if(!G)return null;return{C:C,G:G,svg:insetM(C,G)}}
+function insetM(C,G){var m=C.length,rf=C[m-1],oth=C.slice(0,m-1),i;
+var hs=oth.filter(function(c){return Math.abs(c.x-rf.x)>0.5}).sort(function(a,b){return a.x-b.x}),vs=oth.filter(function(c){return Math.abs(c.y-rf.y)>0.5}).sort(function(a,b){return a.y-b.y});
+var xs=[],ys=[0];C.forEach(function(c){xs.push(c.x-c.r,c.x+c.r);ys.push(c.y+c.r)});
+var x0=Math.min.apply(0,xs)-30,x1=Math.max.apply(0,xs)+30,y0=-12,y1=Math.max.apply(0,ys)+12,ML=26+16*vs.length,MT=30+15*hs.length,sc=Math.min(260/(x1-x0),160/(y1-y0)),W2=Math.max(Math.round((x1-x0)*sc)+ML+10,340),H2=Math.round((y1-y0)*sc)+MT+14;
+function X(x){return(x-x0)*sc+ML}function Y(y){return(y-y0)*sc+MT}function Pt(x,y){return X(x).toFixed(1)+','+Y(y).toFixed(1)}
+function ln(a,b,c,d,da){return '<line x1="'+a.toFixed(1)+'" y1="'+b.toFixed(1)+'" x2="'+c.toFixed(1)+'" y2="'+d.toFixed(1)+'" stroke="var(--mut)" stroke-width="1"'+(da?' stroke-dasharray="3 3"':'')+'/>'}
+var d='M'+Pt(C[0].x+30,0);
+for(i=0;i<m;i++){var c=C[i],s=c.s,ui=G.u[i],uo=G.u[i+1],rp=(c.r*sc).toFixed(1);d+=' L'+Pt(c.x+c.r*s*ui[1],c.y-c.r*s*ui[0])+' A'+rp+','+rp+' 0 '+(G.wr[i]>Math.PI?1:0)+' '+(s>0?1:0)+' '+Pt(c.x+c.r*s*uo[1],c.y-c.r*s*uo[0])}
+d+=' L'+Pt(C[m-1].x-30,0);
+var o='<svg viewBox="0 0 '+W2+' '+H2+'" role="img" aria-label="Napęd środkowy z wymiarami" style="font:11px system-ui,sans-serif;margin-top:8px"><text x="8" y="14" fill="var(--mut)">Napęd środkowy w skali, wymiary od osi bazowej (mm)</text>';
+var rx=X(rf.x),ry=Y(rf.y);
+hs.forEach(function(c,k){var yl=MT-15*(k+1),cx=X(c.x);o+=ln(cx,Y(c.y),cx,yl-4,1)+ln(rx,yl,cx,yl)+ln(rx,yl-3,rx,yl+3)+ln(cx,yl-3,cx,yl+3)+'<text x="'+((rx+cx)/2).toFixed(1)+'" y="'+(yl-3)+'" text-anchor="middle" font-size="10" fill="var(--text)">'+Math.round(c.x-rf.x)+'</text>'});
+if(hs.length)o+=ln(rx,ry,rx,MT-15*hs.length-4,1);
+vs.forEach(function(c,k){var xl=ML-16*(k+1),cy=Y(c.y);o+=ln(X(c.x),cy,xl-4,cy,1)+ln(xl,ry,xl,cy)+ln(xl-3,ry,xl+3,ry)+ln(xl-3,cy,xl+3,cy)+'<text transform="rotate(-90 '+(xl-3)+' '+((ry+cy)/2).toFixed(1)+')" x="'+(xl-3)+'" y="'+((ry+cy)/2).toFixed(1)+'" text-anchor="middle" font-size="10" fill="var(--text)">'+Math.round(c.y-rf.y)+'</text>'});
+if(vs.length)o+=ln(rx,ry,ML-16*vs.length-4,ry,1);
+o+='<path d="'+d+'" fill="none" stroke="var(--text)" stroke-width="2.5" stroke-linejoin="round"/>';
+C.forEach(function(c,k){var r=R[c.id],on=c.id===sel,dv=c.id==="drv",isr=(k===m-1),pr=Math.max(r.d/2*sc,3),cx=X(c.x),cy=Y(c.y);
+o+='<circle class="rl" data-id="'+c.id+'" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+pr.toFixed(1)+'" fill="'+(dv?'var(--acc)':'var(--card)')+'" fill-opacity="'+(dv?.85:1)+'" stroke="'+(on?'var(--warn)':'var(--text)')+'" stroke-width="'+(on?3.5:1.8)+'"/>';
+if(isr)o+=ln(cx-6,cy,cx+6,cy)+ln(cx,cy-6,cx,cy+6);
+o+='<text x="'+cx.toFixed(1)+'" y="'+(cy+(isr?15:4)).toFixed(1)+'" text-anchor="middle" font-size="10" pointer-events="none" fill="'+(dv?'#fff':'var(--mut)')+'">'+(dv?'M ':'')+'Ø'+r.d+'</text>'});
+return o+'</svg>'}
+function wrapView(P){var ra=P.D/2+P.tb/2,rs=P.Ds/2+P.tb/2,dx=P.p/2,k1=(P.k===1),
+C=k1?[{x:-dx,y:P.hv,r:rs,s:1,id:"S"},{x:0,y:0,r:ra,s:-1,id:"A"},{x:dx,y:P.hv,r:rs,s:1,id:"S"}]:[{x:-dx,y:0,r:ra,s:-1,id:"A"},{x:0,y:P.hv,r:rs,s:1,id:"S"},{x:dx,y:0,r:ra,s:-1,id:"A"}],G=path(C,[1,0],[1,0]);if(!G)return"";
+var iA=k1?1:0,iS=k1?0:1,xs=[],ys=[];C.forEach(function(c){xs.push(c.x-c.r,c.x+c.r);ys.push(c.y-c.r,c.y+c.r)});
+var x0=Math.min.apply(0,xs)-30,x1=Math.max.apply(0,xs)+30,y0=Math.min.apply(0,ys)-10,y1=Math.max.apply(0,ys)+12,ML=50,MT=24,sc=Math.min(250/(x1-x0),130/(y1-y0)),W2=Math.max(Math.round((x1-x0)*sc)+ML+10,340),H2=Math.round((y1-y0)*sc)+MT+40,i;
+function X(x){return(x-x0)*sc+ML}function Y(y){return(y-y0)*sc+MT}function Pt(x,y){return X(x).toFixed(1)+','+Y(y).toFixed(1)}
+function ln(a,b,c,d,da){return '<line x1="'+a.toFixed(1)+'" y1="'+b.toFixed(1)+'" x2="'+c.toFixed(1)+'" y2="'+d.toFixed(1)+'" stroke="var(--mut)" stroke-width="1"'+(da?' stroke-dasharray="3 3"':'')+'/>'}
+var d='';
+for(i=0;i<3;i++){var c=C[i],s=c.s,ui=G.u[i],uo=G.u[i+1],rp=(c.r*sc).toFixed(1),pi=[c.x+c.r*s*ui[1],c.y-c.r*s*ui[0]],po=[c.x+c.r*s*uo[1],c.y-c.r*s*uo[0]];
+d+=(i?' L':'M'+Pt(pi[0]-30,pi[1])+' L')+Pt(pi[0],pi[1])+' A'+rp+','+rp+' 0 0 '+(s>0?1:0)+' '+Pt(po[0],po[1])}
+d+=' L'+Pt(C[2].x+30,C[2].y-C[2].r*C[2].s);
+var o='<svg viewBox="0 0 '+W2+' '+H2+'" role="img" aria-label="Detal opasania rolki aktywnej" style="font:11px system-ui,sans-serif;margin-top:8px"><text x="8" y="14" fill="var(--mut)">Detal w skali: opasanie rolki aktywnej, φ = '+(P.phiA*180/Math.PI).toFixed(0)+'°'+(k1?'':', jednostronnie')+'</text>';
+var ax=X(C[iA].x),ay=Y(C[iA].y),sx=X(C[iS].x),sy=Y(C[iS].y),xl=ML-26,xb=Y(y1)-8;
+o+=ln(ax,ay,xl-4,ay,1)+ln(sx,sy,xl-4,sy,1)+ln(xl,ay,xl,sy)+ln(xl-3,ay,xl+3,ay)+ln(xl-3,sy,xl+3,sy);
+o+='<text transform="rotate(-90 '+(xl-4)+' '+((ay+sy)/2).toFixed(1)+')" x="'+(xl-4)+'" y="'+((ay+sy)/2).toFixed(1)+'" text-anchor="middle" font-size="10" fill="var(--text)">h = '+Math.round(P.hv)+'</text>';
+o+=ln(ax,ay,ax,xb+4,1)+ln(sx,sy,sx,xb+4,1)+ln(ax,xb,sx,xb)+ln(ax,xb-3,ax,xb+3)+ln(sx,xb-3,sx,xb+3)+'<text x="'+((ax+sx)/2).toFixed(1)+'" y="'+(xb+13)+'" text-anchor="middle" font-size="10" fill="var(--text)">p/2 = '+Math.round(dx)+'</text>';
+o+='<path d="'+d+'" fill="none" stroke="var(--text)" stroke-width="2.5" stroke-linejoin="round"/>';
+C.forEach(function(c){var pp=Pt(c.x,c.y).split(','),dv=c.id==="A",dd=dv?P.D:P.Ds,on=sel===c.id;
+o+='<circle class="rl" data-id="'+c.id+'" cx="'+pp[0]+'" cy="'+pp[1]+'" r="'+Math.max(dd/2*sc,3).toFixed(1)+'" fill="'+(dv?'var(--acc)':'var(--card)')+'" fill-opacity="'+(dv?.3:1)+'" stroke="'+(on?'var(--warn)':'var(--text)')+'" stroke-width="'+(on?3.5:1.8)+'"/><text x="'+pp[0]+'" y="'+(parseFloat(pp[1])+4)+'" text-anchor="middle" font-size="10" pointer-events="none" fill="var(--mut)">Ø'+dd+'</text>'});
+return o+'</svg>'}
+var R={A:{d:50,sh:"w",cr:0.5},S:{d:20,h:10},drv:{d:100,sh:"w",cr:0.5,mu:0.35,phi:180,x:78,y:126},idl:{d:60},tns:{d:60,a:300,dl:20,gap:100},om:{d:40,s:100,v:60},mb:{d:42},m2:{d:42,x:148},mw:{d:42,x:155,y:77}};
+var sel=null;
+var NMr={A:"Rolka aktywna (przenosząca)",S:"Rolka podpierająca",drv:"Bęben napędowy",idl:"Rolka zwrotna",tns:"Rolka napinająca",om:"Rolki omega",mb:"Rolka dociskowa 1 (bazowa)",m2:"Rolka dociskowa 2",mw:"Rolka przewijająca"};
+function dr(id,x,y,r,dv,lab,fs){var on=id===sel;return '<circle class="rl" data-id="'+id+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+(dv?'var(--acc)':'var(--card)')+'" fill-opacity="'+(dv?.85:1)+'" stroke="'+(on?'var(--warn)':'var(--text)')+'" stroke-width="'+(on?3.5:1.8)+'"/>'+(lab?'<text x="'+x.toFixed(1)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="middle" font-size="'+(fs||10)+'" pointer-events="none" fill="'+(dv?'#fff':'var(--mut)')+'">'+lab+'</text>':'')}
+function draw(o){
+var W=560,bm=(o.dt==="belt"||o.dt==="mid"||o.dt==="omg"),om=o.dt==="omg",mi=o.dt==="mid",grp=om||mi,Go=o.Go,H0=mi?450:(om?400:290),show=Math.min(o.N,12),x0=84,dx=34,r=11,yc=114,xs=[],i;
+for(i=0;i<show;i++)xs.push(x0+i*dx);
+var xl=xs[0]-r,xr=xs[show-1]+r,span=xr-xl,bh=28,yb=yc-r-bh,bw=Math.min(o.l/o.p*dx,span*0.7),bxs=[],act=[];
+if(o.ac){var k=Math.max(1,Math.min(o.na,Math.floor((span-8)/bw)));for(i=0;i<k;i++)bxs.push(xr-4-(i+1)*bw)}
+else{var k2=Math.max(1,Math.min(o.np,Math.floor(span/(bw*1.3))));for(i=0;i<k2;i++)bxs.push(xl+4+i*bw*1.3)}
+for(i=0;i<show;i++)act.push(!bm);
+var supG=[];
+if(bm){if(o.k===1){supG.push(-1);for(i=0;i<show-1;i++)supG.push(i);if(o.N===show)supG.push(show-1)}else{for(i=0;i<show-1;i+=o.k)supG.push(i)}
+supG=supG.slice(0,Math.max(0,o.npr));supG.forEach(function(j){if(j>=0&&j<show)act[j]=true;if(j+1>=0&&j+1<show)act[j+1]=true})}
+function ln(a,b,c,d,dash){return '<line x1="'+a.toFixed(1)+'" y1="'+b.toFixed(1)+'" x2="'+c.toFixed(1)+'" y2="'+d.toFixed(1)+'" stroke="var(--mut)" stroke-width="1"'+(dash?' stroke-dasharray="3 3"':'')+'/>'}
+function tx(x,y,t,a,f){return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="'+(a||'middle')+'" fill="'+(f||'var(--text)')+'">'+t+'</text>'}
+var s='<svg viewBox="0 0 '+W+' '+H0+'" role="img" aria-label="Schemat przenośnika rolkowego" style="font:11px system-ui,sans-serif">';
+var ref=bxs[0],y1=yc+r+3,y2=y1+40,xL=xl-50,xR=xr+50;
+if(bm){
+var d='M'+xL+','+y1+' L'+xR+','+y1+' A20,20 0 0 1 '+xR+','+y2,kk=0.85,xo=0,PP=null,C=null,G=null,dip='';
+if(grp&&Go){C=Go.C;G=Go.G;xo=xR-80-C[0].x*kk;PP=function(x,y){return(xo+x*kk).toFixed(1)+','+(y2+y*kk).toFixed(1)};
+d+=' L'+PP(C[0].x,0);
+for(i=0;i<C.length;i++){var c=C[i],sg=c.s,ui=G.u[i],uo=G.u[i+1],rp=(c.r*kk).toFixed(1);
+d+=' L'+PP(c.x+c.r*sg*ui[1],c.y-c.r*sg*ui[0])+' A'+rp+','+rp+' 0 '+(G.wr[i]>Math.PI?1:0)+' '+(sg>0?1:0)+' '+PP(c.x+c.r*sg*uo[1],c.y-c.r*sg*uo[0])}}
+var tp=null;
+if(o.tn&&o.tG){var T=o.tG,kt=0.5,xt=xL+115,c1=T.C[1],uI=T.G.u[1],uO=T.G.u[2],rq=(c1.r*kt).toFixed(1);
+tp=function(x,y){return(xt+x*kt).toFixed(1)+','+(y2+y*kt).toFixed(1)};
+d+=' L'+tp(T.C[0].x,0)+' L'+tp(c1.x+c1.r*c1.s*uI[1],c1.y-c1.r*c1.s*uI[0])+' A'+rq+','+rq+' 0 '+(T.G.wr[1]>Math.PI?1:0)+' '+(c1.s>0?1:0)+' '+tp(c1.x+c1.r*c1.s*uO[1],c1.y-c1.r*c1.s*uO[0])+' L'+tp(T.C[2].x,0)}
+d+=' L'+xL+','+y2+' A20,20 0 0 1 '+xL+','+y1;
+s+='<path d="'+d+'" fill="none" stroke="var(--text)" stroke-width="2.5" stroke-linejoin="round"/>';
+s+=dr(grp?"idl":"drv",xR,y1+20,20,!grp,grp?"Ø"+R.idl.d:"M Ø"+R.drv.d,9)+dr("idl",xL,y1+20,20,false,"Ø"+R.idl.d,9);
+if(tp){var tc=tp(0,T.C[1].y).split(','),trr=R.tns.d/2*kt,ax=+tc[0]+trr+14;
+s+=dr("tns",+tc[0],+tc[1],trr,false,"Ø"+R.tns.d,8)+'<path d="M'+ax+','+(+tc[1]-14)+' L'+ax+','+(+tc[1]+14)+' M'+ax+','+(+tc[1]-14)+' l-3,4 m3,-4 l3,4 M'+ax+','+(+tc[1]+14)+' l-3,-4 m3,4 l3,-4" fill="none" stroke="var(--acc)" stroke-width="1.5"/>'+tx(+tc[0]-30,y2+34,"rolka napinająca (z zewnątrz, dociska pas do wnętrza)",'start','var(--acc)')}
+if(grp&&Go){C.forEach(function(c){var rr=R[c.id].d/2*kk,pp=PP(c.x,c.y).split(','),dv=c.id==="drv";s+=dr(c.id,+pp[0],+pp[1],rr,dv,(dv?"M ":"")+"Ø"+R[c.id].d,dv?10:8)});
+var ix=om?1:2,dC=C[ix],pd=PP(dC.x,dC.y).split(','),dpx=R.drv.d/2*kk;
+s+=tx(+pd[0]-dpx-8,+pd[1]+4,"φ = "+(G.wr[ix]*180/Math.PI).toFixed(0)+"°",'end','var(--acc)');
+if(om){var p1=PP(C[0].x,C[0].y).split(','),p2=PP(C[2].x,C[2].y).split(','),opx=R.om.d/2*kk,yS=+pd[1]+dpx+16,xv=+p1[0]+opx+26;
+s+=ln(+p2[0],+p2[1],+p2[0],yS+4,1)+ln(+p1[0],+p1[1],+p1[0],yS+4,1)+ln(+p2[0],yS,+p1[0],yS)+ln(+p2[0],yS-3,+p2[0],yS+3)+ln(+p1[0],yS-3,+p1[0],yS+3)+tx((+p1[0]+ +p2[0])/2,yS+13,"s = "+Math.round(R.om.s)+" mm");
+s+=ln(+p1[0],+p1[1],xv+4,+p1[1],1)+ln(+pd[0],+pd[1],xv+4,+pd[1],1)+ln(xv,+p1[1],xv,+pd[1])+ln(xv-3,+p1[1],xv+3,+p1[1])+ln(xv-3,+pd[1],xv+3,+pd[1])+tx(xv+7,(+p1[1]+ +pd[1])/2+4,"v = "+Math.round(R.om.v)+" mm",'start')}
+else s+=tx(+PP(C[3].x,C[3].y).split(',')[0],y2+C[3].r*kk*2+12,"wymiary rolek w detalu poniżej",'middle','var(--mut)')}
+supG.forEach(function(j){var x=j<0?xs[0]-dx/2:(j>=show-1?xs[show-1]+dx/2:(xs[j]+xs[j+1])/2);s+=dr("S",x,y1+8,5,false,"")});
+s+=tx(8,14,"Obrys niebieski: rolki napędzane. Kółka pod pasem: rolki podpierające. Kliknij rolkę, aby ją edytować.",'start','var(--mut)');
+s+=tx(8,28,"podparcie "+(o.k===1?"po każdej rolce":"co "+o.k+" rolek")+", rolek podpierających: "+o.npr+", h = "+Math.round(o.hv)+" mm, φ rolki aktywnej = "+(o.phiA*180/Math.PI).toFixed(0)+"°",'start','var(--acc)')}
+else{var rg=r*0.8;
+for(i=0;i<show-1;i++)s+='<line x1="'+xs[i]+'" y1="'+(yc-rg)+'" x2="'+xs[i+1]+'" y2="'+(yc-rg)+'" stroke="var(--acc)" stroke-width="2"/><line x1="'+xs[i]+'" y1="'+(yc+rg)+'" x2="'+xs[i+1]+'" y2="'+(yc+rg)+'" stroke="var(--acc)" stroke-width="2"/>';
+if(o.pos==="c"){var mx=xs[Math.floor(show/2)];s+='<rect x="'+(mx-14)+'" y="'+(yc+r+8)+'" width="28" height="22" rx="3" fill="var(--acc)" fill-opacity=".85"/><text x="'+mx+'" y="'+(yc+r+23)+'" text-anchor="middle" fill="#fff" font-weight="700">M</text>'+ln(mx,yc+r+8,mx,yc,0)}
+else s+='<rect x="'+(xr+(o.N>show?30:8))+'" y="'+(yc-12)+'" width="28" height="24" rx="3" fill="var(--acc)" fill-opacity=".85"/><text x="'+(xr+(o.N>show?44:22))+'" y="'+(yc+4)+'" text-anchor="middle" fill="#fff" font-weight="700">M</text>';
+s+=tx(8,14,"Paski między rolkami (kolor niebieski). Kliknij rolkę, aby ją edytować.",'start','var(--mut)')}
+for(i=0;i<show;i++){var under=ref!==undefined&&xs[i]>=ref-1&&xs[i]<=ref+bw+1,on2=sel==="A",fa=under?.35:(bm&&act[i]?.14:0),ac=bm&&act[i];
+s+='<circle class="rl" data-id="A" cx="'+xs[i]+'" cy="'+yc+'" r="'+r+'" fill="'+(fa?'var(--acc)':'var(--card)')+'" fill-opacity="'+(fa||1)+'" stroke="'+(on2?'var(--warn)':(ac?'var(--acc)':'var(--text)'))+'" stroke-width="'+(on2?3.5:(ac?2.6:1.8))+'"/>'}
+if(o.N>show)s+=tx(xr+14,yc+4,"…");
+bxs.forEach(function(bx){s+='<rect x="'+bx.toFixed(1)+'" y="'+yb.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh+'" rx="2" fill="var(--acc)" fill-opacity=".25" stroke="var(--acc)"/>'});
+if(o.ac)s+='<rect x="'+(xr+1)+'" y="'+(yb-4)+'" width="4" height="'+(bh+4+r)+'" fill="var(--bad)"/>';
+if(ref!==undefined){var yd=yb-12;s+=ln(ref,yb,ref,yd-4,1)+ln(ref+bw,yb,ref+bw,yd-4,1)+ln(ref,yd,ref+bw,yd)+ln(ref,yd-3,ref,yd+3)+ln(ref+bw,yd-3,ref+bw,yd+3)+tx(ref+bw/2,yd-5,"l = "+o.l+" mm")}
+var ypd=H0-44;if(show>1){s+=ln(xs[0],yc+r+2,xs[0],ypd+5,1)+ln(xs[1],yc+r+2,xs[1],ypd+5,1)+ln(xs[0],ypd,xs[1],ypd)+ln(xs[0],ypd-3,xs[0],ypd+3)+ln(xs[1],ypd-3,xs[1],ypd+3)+tx((xs[0]+xs[1])/2,ypd+14,"p = "+o.p+" mm, rolka aktywna Ø"+R.A.d+" mm")}
+var yL=H0-10;s+=ln(xs[0],yL,xs[show-1],yL)+ln(xs[0],yL-4,xs[0],yL+4)+ln(xs[show-1],yL-4,xs[show-1],yL+4)+tx((xs[0]+xs[show-1])/2,yL-5,"L = "+o.L+" m, "+o.N+" rolek (pokazano "+show+")");
+return s+'</svg>'}
+function panel(){var id=sel,r=R[id],dt=$("dt").value;
+if(!r){$("pn").innerHTML='<div class="note">Kliknij rolkę na schemacie lub przycisk powyżej, aby edytować jej średnicę, kształt, powłokę i położenie.</div>';return}
+function F(k,l,v,st){return '<div class="f"><label>'+l+'</label><input data-k="'+k+'" type="number" step="'+(st||1)+'" value="'+v+'"></div>'}
+function S(k,l,o,v){return '<div class="f"><label>'+l+'</label><select data-k="'+k+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+(String(x[0])===String(v)?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></div>'}
+var mi=dt==="mid",h='<b>'+NMr[id]+'</b>'+F("d","Średnica Ø (mm)",r.d);
+if(id==="A"||id==="drv")h+=S("sh","Kształt",[["w","walec"],["b","baryłka"],["g","walec z rowkiem prowadzącym"]],r.sh)+(r.sh==="b"?F("cr","Wypukłość baryłki (mm)",r.cr,0.1):"");
+if(id==="drv"){h+=S("mu","Powłoka (tarcie bęben-pas)",[[0.25,"stal gładka"],[0.35,"guma gładka"],[0.4,"guma rowkowana"],[0.35,"poliuretan"]],r.mu);
+if(dt==="omg"||mi)h+='<div class="note">Kąt opasania bębna: '+(r.phiOm?r.phiOm.toFixed(0):"?")+'° (z geometrii układu).</div>';else h+=F("phi","Kąt opasania bębna (°)",r.phi,5);
+if(mi)h+=F("x","Odległość pozioma od osi rolki bazowej (mm)",r.x)+F("y","Odległość pionowa od osi rolki bazowej (mm, w dół)",r.y)}
+if(id==="mb")h+='<div class="note">Rolka bazowa (pierwsza rolka dociskowa od lewej): punkt odniesienia (0, 0) dla pozostałych rolek układu.</div>';
+if(id==="m2")h+=F("x","Odległość pozioma od osi rolki bazowej (mm)",r.x)+'<div class="note">Rolka na linii pasa: wysokość wynika ze średnic rolek.</div>';
+if(id==="mw")h+=F("x","Odległość pozioma od osi rolki bazowej (mm)",r.x)+F("y","Odległość pionowa od osi rolki bazowej (mm, w dół)",r.y);
+if(id==="S")h+=F("h","Odległość pionowa od osi rolki aktywnej (mm, dodatnia = niżej)",r.h)+'<div class="note">Rolka podpierająca leży pośrodku między rolkami. Im niżej, tym mniejszy kąt opasania rolek aktywnych. Rozmieszczenie (co ile rolek) ustawiasz w karcie Napęd.</div>';
+if(id==="om")h+=F("s","Rozstaw osi rolek omega s (mm)",r.s,5)+F("v","Odległość pionowa v od osi rolek do osi bębna (mm)",r.v,5);
+if(id==="tns")h+=F("a","Rozpiętość odcinka pasa przy rolce a (mm)",r.a,10)+F("dl","Ugięcie pasa δ do wnętrza (mm, położenie robocze rolki)",r.dl,1)+F("gap","Odstęp odcinka nośnego od powrotnego (mm)",r.gap,10)+'<div class="note">Rolka leży po zewnętrznej stronie pasa i dociska odcinek powrotny do wnętrza przenośnika, w stronę rolek aktywnych. Porusza się prostopadle do pasa, a skok wynika z wydłużenia pasa.</div>';
+if(id==="A"||id==="drv")h+='<div class="note">Baryłka centruje pas. Wpływa na prowadzenie i średnicę efektywną, nie na moc.</div>';
+$("pn").innerHTML=h;
+$("pn").querySelectorAll("[data-k]").forEach(function(el){el.addEventListener("input",function(){var k=el.getAttribute("data-k"),v=parseFloat(el.value);if(k==="sh"){R[id].sh=el.value;panel()}else R[id][k]=isNaN(v)?0:v;calc()})})}
+
+function calc(){if(inR)return;calc0();if(!LAST){$("rng").innerHTML="";return}
+var nom=LAST;inR=true;UNC.s=0.6;UNC.mp=1.2;calc0();var lo=LAST;UNC.s=1.5;UNC.mp=0.8;calc0();var hi=LAST;UNC.s=1;UNC.mp=1;calc0();inR=false;
+$("rng").innerHTML=(lo&&hi)?rngText(lo,nom,hi):""}
+function rngText(lo,nom,hi){function w(x){return Math.round(x)}function kw(x){return(x===null||x===undefined)?"powyżej zakresu":String(x).replace(".",",")+" kW"}function fm(x){return x>=99?">99":x.toFixed(2).replace(".",",")}
+return '<b>Przedział niepewności</b> (współczynniki tarcia i strat ×0,6 do ×1,5): moc na wale '+w(lo.P)+' do '+w(hi.P)+' W (nominalnie '+w(nom.P)+' W), silnik '+kw(lo.Ps)+' do '+kw(hi.Ps)+', siła '+w(lo.F)+' do '+w(hi.F)+' N.'+(lo.sf!==undefined?' Zapas poślizgu '+fm(hi.sf)+' do '+fm(lo.sf)+'.':'')+' To zakres wynikający z przybliżonych współczynników, a nie przedział ufności.'}
+function calc0(){LAST=null;
+var L=n("L"),p=n("p"),v=n("v"),H=n("H"),D=R.A.d,Lr=n("Lr"),tw=n("tw"),Em=n("mat"),mr=n("mr"),T0r=n("T0r"),Qn=n("Qn"),m1=n("m1"),l=n("l"),np=n("np"),ac=$("ac").value==="1",na=n("na"),mt=n("mt")*UNC.s,cr=n("cr")*UNC.s,kd=n("kd"),ts=n("ts");
+var dt=$("dt").value,bm=(dt==="belt"||dt==="omg"||dt==="mid"),ng=n("ng"),pos=$("pos").value,mty=$("mty").value,eta=n("eta"),nm=n("nm"),ks=n("ks");
+var W=[];
+$("bl").style.display=bm?"":"none";$("co").style.display=bm?"none":"";
+$("r_orb").style.display=dt==="orb"?"":"none";$("r_pv").style.display=dt==="pv"?"":"none";$("rpos").style.display=bm?"none":"";
+
+if(L<=0||p<=0||v<=0||D<=0||l<=0||m1<=0||ng<1||eta<=0||Lr<=0||tw<=0||np<1||Qn<=0||(bm&&(n("bw")<=0||n("k1")<=0||R.drv.d<=0||R.idl.d<=0))){$("warn").innerHTML='<div class="w bad">Uzupełnij pola wartościami większymi od zera.</div>';return}
+if(H>L){H=L;W.push(["bad","Wzniesienie większe niż długość. Przyjęto H = L."])}
+var N=Math.max(1,Math.round(L*1000/p)),nG=Math.min(Math.round(ng),N),groups=Math.ceil(N/nG);
+var sd=H/L,cd=Math.sqrt(1-sd*sd),nu=Math.max(1,Math.floor(l/p)),r=D/2000;
+var kS=Math.max(1,Math.round(n("ksup"))||1),tb0=bm?n("tb"):0,Ds=R.S.d,hv=R.S.h,alph=0,phiA=0,phiS=0,geoOK=true,npr=0;
+if(bm){var raN=D/2+(R.A.sh==="b"?R.A.cr:0)+tb0/2,rsN=Ds/2+tb0/2,dxh=p/2,cc=Math.hypot(dxh,hv);
+if(Ds<=0||cc<=raN+rsN){geoOK=false;W.push(["bad","Rolka podpierająca koliduje z rolkami aktywnymi. Zwiększ odległość pionową, zmniejsz średnicę podpierającej lub zwiększ rozstaw rolek."])}
+else{alph=Math.asin((raN+rsN)/cc)-Math.atan2(hv,dxh);if(alph<=0){W.push(["bad","Rolka podpierająca leży zbyt nisko: pas nie opasowuje rolek aktywnych. Zmniejsz odległość pionową."]);alph=0}phiS=2*alph;phiA=kS===1?2*alph:alph}
+npr=kS===1?nG+1:(nG>=2?Math.floor((nG-2)/kS)+1:0)}
+var nact=bm?(kS===1?nG:Math.min(nG,2*npr)):nG;if(bm&&(!geoOK||alph===0))nact=0;
+var a=nact/nG,nua=Math.max(1,nu*a);
+if(bm&&geoOK&&alph>0&&nact<nG)W.push(["","Podparcie co "+kS+" rolek: napędzanych jest "+nact+" z "+nG+" rolek. Pozostałe obracają się dzięki towarowi."]);
+var npg=Math.min(np,nG*p/l),nag=ac?Math.min(na,npg):0,nmov=npg-nag,Fr0=T0r/r;
+var Facc=mt*g*m1*nag*cd*a,Fmov=cr*g*m1*nmov*cd,Fst=g*m1*nmov*sd,Frol=nG*Fr0;
+var Fsup=0,Fgr=Facc+Fmov+Fst+Frol;
+var Ftot=Fgr+Fsup,fb=0,fl=0,T1=0,T2=0,phiB=180,Go=null,Lb=0,cut=0,stretch=0,skok=null,eT=0,slipT2=false,T2min=0,T2e=0,tnv=false;
+if(bm){var tb=n("tb"),Db=R.drv.d,Dz=R.idl.d,Dtn=R.tns.d,bw=n("bw"),k1=n("k1"),mb=R.drv.mu;tnv=$("tn").value==="1";phiB=R.drv.phi;
+if(dt==="omg"||dt==="mid"){Go=(dt==="omg")?omg({dop:R.om.d,Db:Db,s:R.om.s,v:R.om.v,t:tb}):mid({t:tb});var ix=(dt==="omg")?1:2;if(Go)phiB=Go.G.wr[ix]*180/Math.PI;else{phiB=180;W.push(["bad","Rolki układu napędu nachodzą na siebie lub styczna jest niemożliwa. Zmień położenia lub średnice rolek."])}R.drv.phiOm=phiB}
+var tG=tnv?tens(R.tns,tb):null;if(tnv&&!tG)W.push(["bad","Geometria rolki napinającej jest niepoprawna: zwiększ ugięcie δ lub rozpiętość odcinka pasa."]);var rl=[{d:Db,w:phiB*Math.PI/180},{d:Dz,w:Math.PI}];if(tnv)rl.push({d:Dtn,w:tG?tG.wr:Math.PI});
+if(Go){if(dt==="omg")rl.push({d:R.om.d,w:Go.G.wr[0]},{d:R.om.d,w:Go.G.wr[2]});else Go.C.forEach(function(c,i){if(c.id!=="drv")rl.push({d:R[c.id].d,w:Go.G.wr[i]})})}
+var sI=0,bS=0;rl.forEach(function(q){sI+=(q.w/Math.PI)/q.d;bS+=Math.sin(q.w/2)});sI+=nact*(phiA/Math.PI)/D+npr*(phiS/Math.PI)/Math.max(Ds,1);bS+=nact*Math.sin(phiA/2)+npr*Math.sin(phiS/2);
+var e=Math.exp(mb*phiB*Math.PI/180),FU=Ftot;T2min=n("e0")*k1*bw;
+for(var it=0;it<80;it++){var T2i=Math.max(FU/(e-1),T2min),Tm=T2i+FU/2;fb=(n("cbk")*UNC.s)*tb*Tm*sI;fl=(n("mlk")*UNC.s)*0.3*2*Tm*bS;FU=0.5*FU+0.5*(Fgr+Fsup+fb+fl)}
+T2=Math.max(FU/(e-1),T2min);T1=T2+FU;Ftot=FU;slipT2=FU/(e-1)>T2min;T2e=FU/(e-1);
+var Lc=nG*p+n("ov"),rD=Db/2+tb/2,rZ=Dz/2+tb/2,ra=Math.max(rD,rZ),rb=Math.min(rD,rZ),al=Math.asin(Math.min((ra-rb)/Lc,1));
+Lb=2*Math.sqrt(Lc*Lc-(ra-rb)*(ra-rb))+ra*(Math.PI+2*al)+rb*(Math.PI-2*al)+(Go?Go.G.dL:0);
+var em1=(T1+T2)/2/(bw*k1);stretch=Lb*em1/100;skok=tnv?tskok(stretch,tb):null;cut=Lb/(1+em1/100)+n("spl");eT=T1/(bw*k1)}
+var lam=(n("lm")*UNC.s)/100,nside=(!bm&&pos==="c")?Math.ceil(nG/2):nG;
+var pr=Fgr/nG*v,Ploss=bm?0:lam*pr*(pos==="c"?2*nside*(nside-1)/2:nG*(nG-1)/2)/1000,Floss=Ploss*1000/v;
+var Pst=Ftot*v/1000+Ploss;
+var mq=m1*npg+nG*0.9*mr,Fa=mq*v/ts,Fpk=Ftot+Floss+Fa;
+var Pm=Math.max(Pst*ks,0.5*Fpk*v/1000)/eta,Ps=nx(SER[mty],Pm);
+var Dd=bm?(R.drv.d+2*(R.drv.sh==="b"?R.drv.cr:0)):D,nb=60*v/(Math.PI*Dd/1000),M=(Ftot+Floss)*Dd/2000,ir=nm/nb,Mm=M/(ir*eta),Mpk=Fpk*Dd/2000;
+var Qr=m1*g*cd*kd/nu,Qpct=Qr/Qn*100;
+var tub=D-2*tw,I=Math.PI/64*(Math.pow(D,4)-Math.pow(tub,4)),fdef=Qr*Math.pow(Lr,3)/(48*Em*I);
+var Fi,sf,extra=[];
+if(bm){var kE=Math.exp((n("mpr")*UNC.mp)*phiA)-1,capF=T2*kE,Fil=((ac?mt:cr)*m1*g*cd+m1*g*sd)/nua+Fr0,Fig=Fgr/Math.max(nact,1);Fi=Math.max(Fil,Fig);sf=nact>0?capF/Fi:0;
+extra=[["Rolki napędzane w strefie",nact+" z "+nG],["Rolki podpierające w strefie",npr+" szt. (co "+kS+")"],["Kąt opasania rolki aktywnej",(phiA*180/Math.PI).toFixed(0)+"°"],["Naciąg pasa T₁ / T₂",T1.toFixed(0)+" / "+T2.toFixed(0)+" N"],["Wydłużenie przy T₁",eT.toFixed(2)+" %"],["Naciąg wstępny pasa",T2min.toFixed(0)+" N"],["T₂ wyznacza",slipT2?"poślizg na bębnie":"naciąg wstępny"],["Min. wstępne wydłużenie dla T₂",(T2e/(k1*bw)).toFixed(2)+" %"],["Kąt opasania bębna",phiB.toFixed(0)+"°"],["Min. T₂ dla zapasu 1,5",kE>0?(1.5*Fi/kE).toFixed(0)+" N":"brak opasania"],["Długość pętli pasa",Lb.toFixed(0)+" mm"],["Długość pasa do wykroju",cut.toFixed(0)+" mm"],["Skok rolki napinającej (prostopadle do pasa)",tnv?(skok===null?"poza zakresem":skok.toFixed(1)+" mm"):"brak rolki"]];
+if(eT>1)W.push(["bad","Wydłużenie pasa przy T₁ przekracza 1%. Zwiększ szerokość lub sztywność pasa albo zmniejsz strefę."]);
+if(tnv&&skok!==null&&R.tns.dl+skok>R.tns.gap-2*tb)W.push(["bad","Rolka napinająca po wybraniu wydłużenia ugina pas o "+(R.tns.dl+skok).toFixed(0)+" mm, a odstęp odcinków pasa to "+R.tns.gap+" mm. Pas dotknie odcinka nośnego. Zwiększ odstęp, zmniejsz ugięcie wstępne lub rozpiętość."]);
+if(nua<2)W.push(["","Pod sztuką jest średnio tylko "+nua.toFixed(1)+" rolki aktywnej. Zalecane co najmniej 2, inaczej towar może jechać nierówno."]);
+if(phiA>0&&phiA<0.5236)W.push(["","Mały kąt opasania rolek aktywnych ("+(phiA*180/Math.PI).toFixed(0)+"°). Podnieś rolki podpierające względem osi rolek aktywnych."])}
+else{var T0,mu=(n("mp2")*UNC.mp)/Math.sin(n("be")*Math.PI/360),dp=n("dp");
+T0=dt==="orb"?n("E")*Math.PI*dp*dp/4*n("ep")/100:n("T0");
+var ee=Math.exp(mu*Math.PI),Fmax=2*T0*(ee-1)/(ee+1),Fav=Fgr/nG,kr=D/n("dg");
+var Freq=Math.max(nside-1,0)*Fav*kr;sf=Freq>0?Fmax/Freq:99;
+var nmax=Math.floor(Fmax/(Fav*kr))+1;
+extra=[["Naciąg wstępny paska T₀",T0.toFixed(0)+" N"],["Siła graniczna łącza",Fmax.toFixed(0)+" N"],["Maks. rolek na jeden napęd"+(pos==="c"?" (z jednej strony)":""),nmax+""]];
+if(nmax<nside)W.push(["bad","Za dużo rolek na jeden napęd: przenoszona siła przekracza granicę poślizgu paska. Zmniejsz strefę, przesuń napęd na środek lub zwiększ naciąg."])}
+if(sf<1)W.push(["bad","Poślizg: wymagana siła przekracza siłę graniczną ("+sf.toFixed(2)+")."]);else if(sf<1.3)W.push(["","Mały zapas przed poślizgiem ("+sf.toFixed(2)+"). Zalecane co najmniej 1,3."]);
+if(nu<3)W.push(["bad","Pod sztuką mieszczą się tylko "+nu+" rolki. Zalecane co najmniej 3 rolki pod towarem."]);
+if(Qpct>100)W.push(["bad","Nacisk na rolkę przekracza nośność z katalogu ("+Qpct.toFixed(0)+"%)."]);
+if(fdef>Lr/500)W.push(["","Ugięcie rurki "+fdef.toFixed(2)+" mm przekracza orientacyjnie L/500. Rozważ grubszą ściankę."]);
+if(ac&&na>np)W.push(["","Liczba sztuk w akumulacji jest większa niż liczba sztuk na przenośniku."]);
+if(sd>0.1)W.push(["","Nachylenie "+(Math.asin(sd)*180/Math.PI).toFixed(1)+"°. Towar może zsuwać się po rolkach. Sprawdź utrzymanie i hamowanie."]);
+if(!Ps)W.push(["bad","Wymagana moc przekracza typowy zakres dla tego rodzaju silnika."]);
+if(!W.length)W.push(["ok","Brak ostrzeżeń dla przyjętych danych."]);
+LAST={F:Ftot+Floss,P:Pm*1000,Ps:Ps,sf:sf};$("svgw").innerHTML=draw({L:L,p:p,D:D,l:l,N:N,np:np,na:na,ac:ac,dt:dt,pos:pos,dg:n("dg"),a:a,npr:npr,k:kS,hv:hv,phiA:phiA,tn:tnv,tG:tG,Go:Go})+(bm&&geoOK&&alph>0?wrapView({D:D,Ds:Ds,tb:tb0,p:p,hv:hv,phiA:phiA,k:kS}):"")+(dt==="mid"&&Go?Go.svg:"");
+var ids=bm?(dt==="omg"?["A","S","drv","om","idl"]:dt==="mid"?["A","S","mb","m2","mw","drv","idl"]:["A","S","drv","idl"]):["A"];if(bm&&tnv)ids.push("tns");
+if(sel&&ids.indexOf(sel)<0){sel=null;panel()}
+$("chips").innerHTML=ids.map(function(id){var dm=R[id].d;return '<button type="button" class="chip'+(id===sel?' on':'')+'" data-id="'+id+'">'+NMr[id]+' Ø'+dm+'</button>'}).join("");
+function k(x,y,c){return '<div class="k '+(c||"")+'"><span>'+x+'</span><b>'+y+'</b></div>'}
+var h=k("Silnik na jedną strefę ("+groups+" "+(groups===1?"napęd":"napędy")+")",Ps?Ps+" kW":"poza zakresem","big")+
+k("Siła obwodowa strefy",(Ftot+Floss).toFixed(0)+" N")+k("Moc na rolkach",(Pst*1000).toFixed(0)+" W")+
+k("Moc wymagana na wale",(Pm*1000).toFixed(0)+" W")+k("Moment na napędzie",M.toFixed(1)+" Nm")+
+k("Moment na wale silnika",Mm.toFixed(2)+" Nm")+k("Przełożenie","ok. "+ir.toFixed(1)+" : 1")+k("Obroty napędu",nb.toFixed(1)+" obr/min")+
+k("Moment szczytowy (rozruch)",Mpk.toFixed(1)+" Nm");
+extra.forEach(function(x){h+=k(x[0],x[1])});
+h+=k("Liczba rolek",N+"")+k("Rolek pod sztuką",nu+"")+k("Nacisk na rolkę / nośność",Qpct.toFixed(0)+" %")+k("Ugięcie rurki",fdef.toFixed(3)+" mm")+k("Zapas poślizgu",sf>=99?"duży":sf.toFixed(2),"big");
+$("res").innerHTML=h;
+$("warn").innerHTML=W.map(function(w){return '<div class="w '+w[0]+'">'+w[1]+'</div>'}).join("");
+var parts=[["Akumulacja",Facc],["Toczenie towaru",Fmov],["Nachylenie",Fst],["Opór rolek",Frol],["Tarcie pasa o podparcie",Fsup],["Gięcie pasa",fb],["Łożyska rolek pasa",fl],["Straty w paskach",Floss]],tot=Ftot+Floss;
+$("bars").innerHTML=parts.filter(function(x){return x[1]>0.01}).map(function(x){var pc=tot>0?x[1]/tot*100:0;return '<div class="bar"><span>'+x[0]+'</span><div><i style="width:'+pc.toFixed(0)+'%"></i></div><em>'+x[1].toFixed(0)+' N</em></div>'}).join("");
+out="Przenośnik rolkowy L="+L+" m, p="+p+" mm, Ø"+D+" mm, v="+v+" m/s, "+DN[dt]+"\nStrefa "+nG+" rolek"+(bm?" ("+nact+" napędzanych, "+npr+" rolek podpierających, φ rolki "+(phiA*180/Math.PI).toFixed(0)+"°)":"")+", "+groups+" napęd(y): F="+(Ftot+Floss).toFixed(0)+" N, moc na wale "+(Pm*1000).toFixed(0)+" W, silnik "+(Ps||"?")+" kW\nMoment "+M.toFixed(1)+" Nm, przełożenie ok. "+ir.toFixed(1)+":1, zapas poślizgu "+(sf>=99?">99":sf.toFixed(2))+(bm?"\nPas: T1="+T1.toFixed(0)+" N, T2="+T2.toFixed(0)+" N, wykrój "+cut.toFixed(0)+" mm"+(tnv&&skok!==null?", skok napinacza "+skok.toFixed(1)+" mm":""):"");
+}
+$("mty").addEventListener("change",function(){var m=MTP[$("mty").value];$("eta").value=m[0];$("nm").value=m[1];calc()});
+ROOT.querySelectorAll("input,select").forEach(function(el){if(el.id!=="mty")el.addEventListener("input",calc)});
+$("cp").addEventListener("click",function(){var m=$("cpmsg");try{navigator.clipboard.writeText(out).then(function(){m.textContent="Skopiowano."},function(){m.textContent="Nie udało się skopiować."})}catch(e){m.textContent="Nie udało się skopiować."}});
+$("sc").addEventListener("click",function(e){var el=e.target.closest("[data-id]");if(el){sel=el.getAttribute("data-id");panel();calc()}});
+$("dt").addEventListener("change",function(){lay($("dt").value);sel=null;panel();calc()});
+panel();calc();
+
+function surveyText(){var T=["Dane z kalkulatora (wersja 1)","Kalkulator: Przenośnik rolkowy","Kanał (z adresu): "+(CHAN||"brak")];
+ROOT.querySelectorAll(".f").forEach(function(f){if(f.offsetParent===null)return;var lab=f.querySelector("label"),el=f.querySelector("input,select");if(!lab||!el)return;var t=lab.childNodes[0]?lab.childNodes[0].textContent:"";var v=el.tagName==="SELECT"?el.options[el.selectedIndex].text:el.value;T.push(t.trim()+": "+v)});
+try{T.push("Rolki: "+JSON.stringify(R))}catch(e){}
+T.push("Wynik: "+String(out).replace(/\n/g," | "));var rg=$("rng");if(rg&&rg.textContent)T.push("Przedział: "+rg.textContent);return T.join("\n")}
+$("sv").addEventListener("click",function(){var t=surveyText(),m=$("svmsg"),ta=$("svta");
+function manual(){ta.style.display="block";ta.value=t;ta.focus();ta.select();m.textContent="Zaznacz i skopiuj tekst ręcznie, potem wklej go w ankiecie."}
+try{navigator.clipboard.writeText(t).then(function(){m.textContent="Skopiowano. Wklej w polu Dane z kalkulatora w ankiecie.";ta.style.display="none"},manual)}catch(e){manual()}});
+
+})();
+(function(){var names=["lekki","rolkowy","zalozenia"];
+function route(){var raw=(location.hash||"#lekki").slice(1),i=raw.indexOf("-"),h=i>0?raw.slice(0,i):raw;if(i>0)CHAN=raw.slice(i+1);if(names.indexOf(h)<0)h="lekki";
+names.forEach(function(n){document.getElementById("sec-"+n).style.display=n===h?"":"none";document.getElementById("tab-"+n).className=n===h?"on":""})}
+window.addEventListener("hashchange",function(){route();window.scrollTo(0,0)});route()})();
+</script>
+</body>
+</html>
